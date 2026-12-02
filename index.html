@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f9d58">
+<meta name="description" content="GoZani: ζωντανά λεωφορεία, διαδρομές και εισιτήρια για τα αστικά της Κοζάνης.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="GoZani">
+<title>GoZani πρωτότυπο</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a shipped mobile product for Kozani bus riders and drivers
+   IDEA the working app: real Kozani street map, buses moving on their lines, trip planner, ticket wallet, driver console
+   PICTURE the phone, full height, with the live map of Kozani and moving buses
+   COLOUR passenger green #0f9d58, driver blue #2f5bff, line colours, warm grey ground; night = same idea dark
+   TYPE Inter (Greek) throughout, heavy weights for figures
+   LAYOUT laptop: phone centred, slim control column left; phone: the app fills the screen */
+:root{color-scheme:light dark;--bg:light-dark(#eceeeb,#0b0d0c);--ink:light-dark(#121614,#eef2ef);--mut:light-dark(#5d6762,#9aa59f);--line:light-dark(#dde2de,#2a302d);--surf:light-dark(#ffffff,#161a18);--surf2:light-dark(#f2f4f2,#1f2421);--p:#0f9d58;--d:#2f5bff;--red:#e0312b;--amber:#f2a516;--m-land:light-dark(#f1f0ea,#1a1e1c);--m-road:light-dark(#ffffff,#3a423e);--m-case:light-dark(#d9d7cf,#262b28);--m-major:light-dark(#fff3c4,#5a5236);--m-majcase:light-dark(#e6c97a,#3b3524);--m-park:light-dark(#cde8bf,#1f3a27);--m-grass:light-dark(#dcefd2,#1f2f24);--m-forest:light-dark(#b9dbaa,#1b3322);--m-water:light-dark(#aad3f2,#16324a);--m-pitch:light-dark(#bfe3b0,#1f3d28);--m-cem:light-dark(#d4e0cc,#24302a);--m-inst:light-dark(#efe4f3,#2a2230);--m-hosp:light-dark(#f8dfdf,#3a2224);--m-label:light-dark(#3b403d,#c9d1cc)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.stage{height:100%;display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:24px;padding:20px max(3vw,16px)}
+.side{overflow:auto;padding-right:8px}
+.side h1{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:4px 0 6px;display:flex;gap:10px;align-items:center}
+.side p{color:var(--mut);margin:0 0 14px;font-size:14px}
+.side h3{font-size:13px;color:var(--mut);margin:16px 0 8px;font-weight:600}
+.seg{display:flex;background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:8px 6px;border-radius:9px;font-weight:600;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 2px #0002}
+.jump{display:grid;gap:2px}
+.jump button{text-align:left;padding:6px 10px;border-radius:8px;font-size:14px}
+.jump button:hover{background:var(--surf2)}
+.jump button.on{background:var(--surf);font-weight:600;box-shadow:inset 3px 0 0 var(--acc)}
+.wrap{display:grid;place-items:center;min-height:0}
+.phone{--acc:var(--p);width:min(400px,100%);height:min(860px,100%);background:var(--surf);border-radius:46px;border:10px solid #0c0e0d;box-shadow:0 30px 60px -30px #0007;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.phone[data-role=d]{--acc:var(--d)}
+@media(max-width:760px){.stage{display:block;padding:0}.side{display:none}.wrap{height:100%}.phone{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}}
+.sb{height:44px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-weight:600;font-size:14px;position:relative;z-index:5;font-variant-numeric:tabular-nums}
+.sb.over{position:absolute;inset:0 0 auto;background:linear-gradient(var(--surf),transparent)}
+.sb i{display:flex;gap:5px;align-items:center;font-style:normal}
+.body{flex:1;overflow:auto;position:relative;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.pad{padding:8px 20px 24px}
+.tabs{flex:none;display:flex;border-top:1px solid var(--line);background:var(--surf);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));position:relative;z-index:6}
+.tabs button{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 0;font-size:11px;font-weight:600;color:var(--mut)}
+.tabs button.on{color:var(--acc)}
+.tabs svg{width:24px;height:24px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;align-items:center;gap:12px;padding:4px 16px 8px}
+.top h2{font-size:22px;letter-spacing:-.02em;margin:0;flex:1}
+.back{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surf2);flex:none}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;padding:0 14px}
+.btn.ghost{background:var(--surf2);color:var(--ink)}
+.btn.line{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.btn.dark{background:var(--ink);color:var(--surf)}
+.btn.sm{min-height:40px;font-size:14px;border-radius:12px;width:auto}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:16px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1}
+.row small{color:var(--mut)}
+.dot{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--acc);flex:none}
+.muted{color:var(--mut)}
+.h{font-size:28px;line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px}
+.field{display:block;width:100%;border:1.5px solid var(--line);background:var(--surf2);border-radius:14px;padding:13px 14px;font-size:16px;margin-bottom:10px;outline:none}
+.field:focus{border-color:var(--acc)}
+.mapslot{position:absolute;inset:0}
+.mapslot canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surf);border-radius:26px 26px 0 0;box-shadow:0 -10px 30px -10px #0004;padding:8px 18px 16px;z-index:4;max-height:58%;overflow:auto;scrollbar-width:none}
+.sheet.small{max-height:40%}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px;display:block}
+.search{display:flex;gap:10px;align-items:center;width:100%;background:var(--surf2);border-radius:16px;padding:14px 16px;font-size:16px;color:var(--mut);text-align:left}
+.chips{display:flex;gap:8px;margin:10px 0 2px;overflow-x:auto;scrollbar-width:none}
+.chip{display:flex;gap:8px;align-items:center;padding:8px 14px 8px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;font-weight:600;font-size:14px;flex:none;background:var(--surf)}
+.chip .ic{width:18px;height:18px;color:var(--acc)}
+.eta{font-weight:800;font-size:18px;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lr{display:inline-grid;place-items:center;min-width:32px;height:24px;border-radius:7px;color:#fff;font-weight:800;font-size:13px;padding:0 6px;flex:none}
+.fab{position:absolute;right:14px;width:44px;height:44px;border-radius:50%;background:var(--surf);box-shadow:0 4px 12px #0003;display:grid;place-items:center;z-index:3}
+.cap{height:8px;border-radius:4px;background:var(--surf2);overflow:hidden;display:flex}
+.cap span{background:var(--acc);border-radius:4px}
+.tl{list-style:none;margin:8px 0 0;padding:0}
+.tl li{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;min-height:42px;position:relative}
+.tl li::before{content:"";position:absolute;left:9.5px;top:0;bottom:0;width:3px;background:var(--lc,var(--acc))}
+.tl li:first-child::before{top:50%}.tl li:last-child::before{bottom:50%}
+.tl li.past::before{background:var(--line)}
+.tl i{width:14px;height:14px;border-radius:50%;background:var(--surf);border:3px solid var(--lc,var(--acc));z-index:1;margin-left:4px}
+.tl li.past i{border-color:var(--line)}
+.tl li.past span{color:var(--mut)}
+.tl li.key span{font-weight:700}
+.tl li.key i{background:var(--lc,var(--acc))}
+.tk{border-radius:22px;padding:18px;color:#fff;position:relative;overflow:hidden;margin-bottom:12px;display:block;width:100%;text-align:left}
+.tk::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:#fff2;pointer-events:none}
+.tk h4{margin:0;font-size:20px;letter-spacing:-.01em}
+.tk .pr{font-size:24px;font-weight:800;white-space:nowrap}
+.tk small{opacity:.88}
+.tk.exp{filter:grayscale(1);opacity:.55}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:1.5px solid var(--line);border-radius:18px;padding:14px;text-align:left;display:grid;gap:4px;background:var(--surf)}
+.opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--surf))}
+.toggle{width:48px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.toggle.on{background:var(--acc)}.toggle.on::after{left:23px}
+.full{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:32px;color:#fff;z-index:9}
+.full .h{color:#fff;font-size:32px}
+.ring{width:104px;height:104px;border-radius:50%;background:#fff3;display:grid;place-items:center;margin:0 auto 22px}
+.ring svg{width:52px;height:52px;stroke-width:3}
+.scrim{position:absolute;inset:0;background:#0007;z-index:8;display:flex;align-items:flex-end}
+.scrim .sheet{position:relative;width:100%;max-height:85%}
+.qr{background:#fff;border-radius:18px;padding:14px;width:230px;margin:0 auto}
+.vf{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#2a312d,#060807)}
+.vf .box{width:230px;height:230px;position:absolute;left:50%;top:22%;transform:translateX(-50%)}
+.vf .box b{position:absolute;width:44px;height:44px;border:5px solid #fff;border-radius:6px}
+.vf .scan{position:absolute;left:10px;right:10px;height:3px;background:var(--d);box-shadow:0 0 16px var(--d);animation:sc 2s ease-in-out infinite alternate}
+@keyframes sc{from{top:10px}to{top:216px}}
+.big{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--p);display:grid;place-items:center;flex:none}
+.note{font-size:12px;color:var(--mut);margin-top:18px}
+.toast{position:absolute;left:12px;right:12px;top:50px;z-index:10;background:var(--ink);color:var(--surf);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px #0005;font-weight:600;font-size:14px;animation:tin .25s ease-out}
+@keyframes tin{from{transform:translateY(-20px);opacity:0}}
+.pin{position:absolute;left:50%;top:calc(50% - 60px);transform:translate(-50%,-100%);z-index:3;pointer-events:none;filter:drop-shadow(0 4px 4px #0004)}
+.banner{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--amber) 18%,var(--surf));border:1px solid color-mix(in srgb,var(--amber) 50%,transparent);border-radius:14px;padding:10px 12px;font-size:14px;margin:10px 0}
+.attrib{position:absolute;left:8px;bottom:4px;font-size:10px;color:var(--mut);z-index:2;background:color-mix(in srgb,var(--surf) 70%,transparent);padding:1px 5px;border-radius:4px}
+.zoom{position:absolute;right:14px;display:grid;gap:6px;z-index:3}
+.zoom button{width:44px;height:44px;border-radius:12px;background:var(--surf);box-shadow:0 2px 8px #0003;font-size:22px;font-weight:600}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-weight:600}
+@media(prefers-reduced-motion:reduce){.vf .scan{animation:none;top:50%}.toast{animation:none}}
+</style>
+<style>
+body{margin:0}
+@media(max-width:760px){.sb{height:max(env(safe-area-inset-top,0px),10px)}.sb>*{visibility:hidden}.sb.over{background:none}.tabs{padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}}
+</style>
+</head>
+<body>
+
+
+<div class="stage">
+  <aside class="side">
+    <h1><span class="logo"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 2a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8Z" fill="#fff"/><rect x="8" y="6.5" width="8" height="7" rx="2" fill="#0f9d58"/><rect x="9.3" y="8" width="5.4" height="2.4" rx=".6" fill="#fff"/></svg></span>GoZani</h1>
+    <p>Λειτουργικό πρωτότυπο. Ο χάρτης είναι η πραγματική Κοζάνη (OpenStreetMap) και τα λεωφορεία κινούνται ζωντανά.</p>
+    <h3>Εφαρμογή</h3>
+    <div class="seg" id="roleSeg"><button data-r="p">Επιβάτης</button><button data-r="d">Οδηγός</button></div>
+    <h3>Οθόνες</h3>
+    <div class="jump" id="jump"></div>
+    <h3>Ταχύτητα χρόνου (για επίδειξη)</h3>
+    <div class="seg" id="speedSeg"><button data-s="1">×1</button><button data-s="10">×10</button><button data-s="30">×30</button></div>
+    <h3>Εμφάνιση</h3>
+    <div class="seg" id="themeSeg"><button data-t="">Αυτόματο</button><button data-t="light">Φωτεινό</button><button data-t="dark">Σκοτεινό</button></div>
+    <button class="btn line sm" style="margin-top:14px;width:100%" id="resetBtn">Επαναφορά δεδομένων επίδειξης</button>
+    <div class="note">Η γραμμή 01 και οι στάσεις της είναι πραγματικές από το OpenStreetMap. Οι γραμμές 2, 3 και 4, τα δρομολόγια, οι τιμές και οι αγορές είναι προσομοίωση: δεν γίνεται καμία χρέωση. Δεδομένα χάρτη © OpenStreetMap contributors.</div>
+  </aside>
+  <div class="wrap"><div class="phone" id="phone"><div class="load">Φόρτωση χάρτη Κοζάνης…</div></div></div>
+</div>
+
+<script>
+{
+/* ---------- icons ---------- */
+const I={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>',map:'<path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',ticket:'<path d="M3 9a2 2 0 0 0 0 4v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4a2 2 0 0 1 0-4V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2Z"/><path d="M14 5v14" stroke-dasharray="2 3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',bus:'<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21v-3M16 21v-3"/>',back:'<path d="m15 18-6-6 6-6"/>',chev:'<path d="m9 18 6-6-6-6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',check:'<path d="m5 12 5 5 9-10"/>',plus:'<path d="M12 5v14M5 12h14"/>',walk:'<circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 3v3M8 12l2-4 4 1 2 4M11 15l-1-4"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',card:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',city:'<path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13"/><path d="M13 10h3M13 14h3"/>',out:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',loc:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16Z"/>',star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 8v4l3 2"/>',wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="16.5" cy="13.5" r="1.2"/>',stop:'<rect x="6" y="3" width="12" height="9" rx="2"/><path d="M12 12v9M9 21h6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/>'};
+const ic=(n,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24">${I[n]}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',')+' €';
+const mins=s=>s<45?'τώρα':Math.max(1,Math.round(s/60))+'′';
+const hm=t=>{const d=new Date(t*1000);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+const dm=t=>{const d=new Date(t*1000);return d.getDate()+'/'+(d.getMonth()+1)};
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const phone=document.getElementById('phone');
+
+/* ---------- time (with demo speed) ---------- */
+let SPEED=1,base=Date.now()/1000,simBase=base;
+const now=()=>simBase+(Date.now()/1000-base)*SPEED;
+function setSpeed(s){simBase=now();base=Date.now()/1000;SPEED=s;document.querySelectorAll('#speedSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s))}
+
+/* ---------- persistent state ---------- */
+const KEY='gozani.v2';
+const DEF=()=>({onboarded:false,user:null,home:null,work:null,me:[-60,-560],recent:[],wallet:{balance:15,tickets:[],orders:[]},profile:{first:'Μαρία',last:'Παπαδοπούλου',email:'maria.p@example.gr',phone:'+30 694 555 0123',student:false,amea:false},settings:{notif:true,theme:''},driver:null,scans:[],help:[]});
+let ST=DEF();
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)ST=Object.assign(DEF(),o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+
+/* ---------- ticket catalogue & rules ---------- */
+const TT=[
+ {id:'s1',n:'Μίας διαδρομής',p:1.2,d:'60 λεπτά από την πρώτη σάρωση, με μετεπιβιβάσεις',c:'#0b7d6e',kind:'trip',uses:1,dur:3600},
+ {id:'s2',n:'Δύο διαδρομών',p:2.2,d:'Δύο επικυρώσεις των 60 λεπτών',c:'#d1661a',kind:'trip',uses:2,dur:3600},
+ {id:'dy',n:'Ολοήμερο',p:3.5,d:'Απεριόριστες διαδρομές ως τα μεσάνυχτα',c:'#c2365c',kind:'day'},
+ {id:'wk',n:'Εβδομαδιαίο',p:10,d:'7 ημέρες από την πρώτη σάρωση',c:'#3b4a5c',kind:'period',dur:7*86400},
+ {id:'mf',n:'Μηνιαία ολόκληρη',p:30,d:'30 ημέρες από την αγορά',c:'#0f9d58',kind:'month',dur:30*86400},
+ {id:'ms',n:'Μηνιαία φοιτητική',p:15,d:'Με ακαδημαϊκή ταυτότητα',c:'#2f5bff',kind:'month',dur:30*86400,need:'student'},
+ {id:'ma',n:'Μηνιαία ΑμεΑ',p:8,d:'Με κάρτα ΑμεΑ',c:'#8a4fd8',kind:'month',dur:30*86400,need:'amea'}];
+const TTx=id=>TT.find(t=>t.id===id);
+function tStatus(k,t=now()){const ty=TTx(k.type);
+ if(ty.kind==='month')return t<k.until?{ok:true,txt:'Ισχύει έως '+dm(k.until)}:{ok:false,txt:'Έληξε '+dm(k.until)};
+ if(!k.activated)return{ok:true,fresh:true,txt:ty.kind==='trip'&&ty.uses>1?`${k.left} επικυρώσεις, δεν έχει ενεργοποιηθεί`:'Ενεργοποιείται στην πρώτη σάρωση'};
+ if(t<k.until)return{ok:true,active:true,txt:'Ενεργό ακόμη '+fmtLeft(k.until-t)};
+ if(ty.kind==='trip'&&k.left>0)return{ok:true,fresh:true,txt:`${k.left} ${k.left>1?'επικυρώσεις':'επικύρωση'} απομένει`};
+ return{ok:false,txt:'Έληξε '+dm(k.until)+' '+hm(k.until)}}
+function fmtLeft(s){if(s>86400*1.5)return Math.round(s/86400)+' ημέρες';if(s>5400)return Math.round(s/3600)+' ώρες';return Math.max(1,Math.round(s/60))+' λεπτά'}
+function validate(k,line,t=now()){const ty=TTx(k.type),st=tStatus(k,t);
+ if(!st.ok)return{ok:false,why:'Το εισιτήριο έχει λήξει'};
+ if(ty.kind==='month')return{ok:true,why:ty.n+' · έως '+dm(k.until)};
+ if(st.active)return{ok:true,why:'Ενεργό, μετεπιβίβαση · ακόμη '+fmtLeft(k.until-t)};
+ k.activated=t;
+ if(ty.kind==='trip'){k.left--;k.until=t+ty.dur}
+ else if(ty.kind==='day'){const d=new Date(t*1000);d.setHours(23,59,59,0);k.until=d.getTime()/1000}
+ else k.until=t+ty.dur;
+ return{ok:true,why:'Ενεργοποιήθηκε · ισχύει έως '+hm(k.until)+(ty.kind==='period'?' '+dm(k.until):'')}}
+const validTicket=()=>ST.wallet.tickets.find(k=>tStatus(k).ok);
+const code=()=>'GZ-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+(1000+Math.floor(Math.random()*8999));
+
+/* ---------- map data & network ---------- */
+let DATA=null,LINES=[],STOPS=[],STREETS=[],ROADS=[],AREAS=[];
+const undelta=a=>{const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x,y])}return o};
+const V=6.5,DWELL=18,LAY=90;
+function prep(){ROADS=DATA.roads.map(([c,n,f])=>({c,n,p:undelta(f)}));AREAS=DATA.areas.map(([k,n,f])=>({k,n,p:undelta(f)}));
+ for(const r of ROADS){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of r.p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}r.bb=[x0,y0,x1,y1]}
+ const NB={'01':2,'2':3,'3':2,'4':2,'5':3};
+ LINES=DATA.lines.map((l,li)=>{const p=undelta(l.path),cum=[0];for(let i=1;i<p.length;i++)cum.push(cum[i-1]+dist(p[i-1],p[i]));
+  const st=l.stops.map((s,k)=>({n:s.n,s:Math.min(s.s,cum[cum.length-1]),k}));
+  const arrF=st.map((s,k)=>s.s/V+DWELL*k),T=st[st.length-1].s/V+DWELL*(st.length-1);
+  const L={...l,i:li,p,cum,len:cum[cum.length-1],st,arrF,T,C:2*T+2*LAY,nb:NB[l.ref]||2};
+  st.forEach(s=>s.pt=pointAt(L,s.s));return L});
+ const map=new Map();
+ for(const L of LINES)for(const s of L.st){let g=[...map.values()].find(g=>g.n===s.n&&dist(g.pt,s.pt)<250)||[...map.values()].find(g=>dist(g.pt,s.pt)<35);
+  if(!g){g={id:'st'+map.size,n:s.n,pt:s.pt,on:[]};map.set(g.id,g)}g.on.push({L,k:s.k});s.g=g}
+ STOPS=[...map.values()];
+ STREETS=DATA.streets.map(([n,x,y])=>({n,pt:[x,y]}))}
+function pointAt(L,s){const c=L.cum;let lo=0,hi=c.length-1;s=Math.max(0,Math.min(L.len,s));while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=s)lo=m;else hi=m}const a=L.p[lo],b=L.p[hi],f=(s-c[lo])/((c[hi]-c[lo])||1);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+function subpath(L,s1,s2){const [a,b]=s1<s2?[s1,s2]:[s2,s1];const o=[pointAt(L,a)];for(let i=0;i<L.p.length;i++)if(L.cum[i]>a&&L.cum[i]<b)o.push(L.p[i]);o.push(pointAt(L,b));return s1<s2?o:o.reverse()}
+/* bus kinematics: s(t) inside one direction */
+function sAtF(L,t){const st=L.st;for(let k=0;k<st.length;k++){const arr=L.arrF[k],dep=arr+DWELL;if(t<arr){const prevDep=k?L.arrF[k-1]+DWELL:0,prevS=k?st[k-1].s:0;return prevS+(t-prevDep)*V}if(t<=dep)return st[k].s}return L.len}
+function busState(L,b,t=now()){const ph=((t+b*L.C/L.nb)%L.C+L.C)%L.C;let dir,s,dwell=false;
+ if(ph<L.T){dir=0;s=sAtF(L,ph)}else if(ph<L.T+LAY){dir=0;s=L.len;dwell=true}else if(ph<2*L.T+LAY){dir=1;s=L.len-sAtF(L,ph-L.T-LAY)}else{dir=1;s=0;dwell=true}
+ const pt=pointAt(L,s),ah=pointAt(L,dir?s-8:s+8);const load=Math.max(2,Math.min(49,Math.round(14+22*(0.5+0.5*Math.sin(ph/L.C*Math.PI*4+b*1.7+L.i)))+driverBoost(L,b)));
+ return{L,b,dir,s,pt,ang:Math.atan2(ah[1]-pt[1],ah[0]-pt[0]),ph,load,dwell,id:L.ref+'-'+(b+1)}}
+function driverBoost(L,b){if(!ST.driver||ST.driver.line!==L.ref||ST.driver.bus!==b)return 0;const t=now();return ST.scans.filter(s=>t-s.t<1800&&s.ok).length}
+const arrPh=(L,dir,k)=>dir===0?L.arrF[k]:L.T+LAY+L.arrF[L.st.length-1-k];
+function etaBus(L,b,dir,k,t=now()){const ph=((t+b*L.C/L.nb)%L.C+L.C)%L.C;return((arrPh(L,dir,k)-ph)%L.C+L.C)%L.C}
+function arrivals(g,t=now()){const o=[];for(const{L,k}of g.on)for(const dir of[0,1]){if((dir===0&&k===L.st.length-1)||(dir===1&&k===0))continue;for(let b=0;b<L.nb;b++)o.push({L,b,dir,k,eta:etaBus(L,b,dir,k,t),to:L.st[dir?0:L.st.length-1].n})}return o.sort((a,b)=>a.eta-b.eta)}
+const ride=(L,dir,i,j)=>dir===0?L.arrF[j]-L.arrF[i]-DWELL:L.arrF[L.st.length-1-j]-L.arrF[L.st.length-1-i]-DWELL;
+
+/* ---------- geocoding & planning ---------- */
+function nearestRoad(p){let best=null,bd=1e9;for(const r of ROADS){if(!r.n)continue;const[x0,y0,x1,y1]=r.bb;if(p[0]<x0-300||p[0]>x1+300||p[1]<y0-300||p[1]>y1+300)continue;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1;let f=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2;f=Math.max(0,Math.min(1,f));const q=[a[0]+dx*f,a[1]+dy*f],dd=dist(p,q);if(dd<bd){bd=dd;best={n:r.n,pt:q,d:dd}}}}return best}
+function placeName(p){const lm=DATA.landmarks.map(([n,x,y])=>({n,pt:[x,y]})).find(l=>dist(l.pt,p)<90);if(lm)return lm.n;const st=STOPS.find(s=>dist(s.pt,p)<40);if(st)return'Στάση '+st.n;const r=nearestRoad(p);return r&&r.d<160?r.n:'Σημείο στον χάρτη'}
+const WALK=1.25,WF=1.3;
+function plan(o,d,t=now()){const opts=[];const walkOnly=dist(o,d)*WF/WALK;
+ for(const L of LINES)for(const dir of[0,1]){const B=L.st.filter(s=>dist(s.pt,o)<950),A=L.st.filter(s=>dist(s.pt,d)<950);
+  for(const bs of B)for(const as of A){if(dir===0?as.k<=bs.k:as.k>=bs.k)continue;const w1=dist(o,bs.pt)*WF/WALK,w2=dist(as.pt,d)*WF/WALK;
+   let bestB=null;for(let b=0;b<L.nb;b++){const e=etaBus(L,b,dir,bs.k,t);if(e>=w1-20&&(!bestB||e<bestB.e))bestB={b,e}}
+   if(!bestB){bestB={b:0,e:etaBus(L,0,dir,bs.k,t)+L.C}}
+   const r=ride(L,dir,bs.k,as.k),total=Math.max(bestB.e,w1)+r+w2;
+   opts.push({L,dir,bk:bs.k,ak:as.k,b:bestB.b,eta:bestB.e,w1,w2,r,total,arrive:t+total})}}
+ opts.sort((a,b)=>a.total-b.total);const seen=new Set(),out=[];for(const x of opts){const key=x.L.ref+x.dir;if(seen.has(key))continue;seen.add(key);out.push(x);if(out.length>=3)break}
+ return{opts:out.filter(x=>x.total<walkOnly+60),walk:walkOnly}}
+
+/* ---------- map view (canvas) ---------- */
+const MV={cx:-60,cy:-560,sc:.42,cv:null,base:null,dirty:true,w:0,h:0,dpr:1,onMove:null,onTap:null,overlay:null,follow:null,pickMode:false,col:{}};
+function mapEl(){if(MV.cv)return MV.cv;const cv=document.createElement('canvas');MV.cv=cv;MV.base=document.createElement('canvas');
+ const ptrs=new Map();let start=null,moved=0,pinch=null,lastTap=0;
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);moved=0;start={x:e.offsetX,y:e.offsetY,cx:MV.cx,cy:MV.cy};if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:dist(a,b),sc:MV.sc,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]}}});
+ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];zoomAt(pinch.m[0],pinch.m[1],pinch.sc*dist(a,b)/pinch.d,true);moved=99;return}
+  if(!start)return;const dx=e.offsetX-start.x,dy=e.offsetY-start.y;moved=Math.max(moved,Math.hypot(dx,dy));if(moved>4){MV.follow=null;MV.cx=start.cx-dx/MV.sc;MV.cy=start.cy-dy/MV.sc;viewChanged()}});
+ const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ptrs.size===0){if(moved<5&&start){const tnow=Date.now();if(tnow-lastTap<300){zoomAt(e.offsetX,e.offsetY,MV.sc*2)}else tapAt(e.offsetX,e.offsetY);lastTap=tnow}start=null}};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,MV.sc*Math.exp(-e.deltaY*.0018))},{passive:false});
+ const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(!r.width)return;MV.dpr=Math.min(2,devicePixelRatio||1);MV.w=r.width;MV.h=r.height;cv.width=MV.base.width=Math.round(r.width*MV.dpr);cv.height=MV.base.height=Math.round(r.height*MV.dpr);MV.dirty=true});ro.observe(cv);
+ return cv}
+function zoomAt(px,py,ns,keep){ns=Math.max(.06,Math.min(6,ns));const wx=MV.cx+(px-MV.w/2)/MV.sc,wy=MV.cy+(py-MV.h/2)/MV.sc;MV.sc=ns;MV.cx=wx-(px-MV.w/2)/ns;MV.cy=wy-(py-MV.h/2)/ns;viewChanged()}
+function viewChanged(){MV.dirty=true;MV.onMove&&MV.onMove()}
+const w2s=p=>[(p[0]-MV.cx)*MV.sc+MV.w/2,(p[1]-MV.cy)*MV.sc+MV.h/2];
+const s2w=(x,y)=>[MV.cx+(x-MV.w/2)/MV.sc,MV.cy+(y-MV.h/2)/MV.sc];
+function fit(pts,padTop=80,padBot=330){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}const W=Math.max(80,MV.w-60),H=Math.max(80,MV.h-padTop-padBot);MV.sc=Math.max(.08,Math.min(2.2,Math.min(W/Math.max(60,x1-x0),H/Math.max(60,y1-y0))));MV.cx=(x0+x1)/2;MV.cy=(y0+y1)/2+(padBot-padTop)/2/MV.sc;viewChanged()}
+function readCols(){const cs=getComputedStyle(phone);for(const k of['land','road','case','major','majcase','park','grass','forest','water','pitch','cem','inst','hosp','label'])MV.col[k]=cs.getPropertyValue('--m-'+k).trim()||'#888';
+ const probe=document.createElement('i');phone.appendChild(probe);for(const k of['land','road','case','major','majcase','park','grass','forest','water','pitch','cem','inst','hosp','label','surf','ink','mut']){probe.style.color=`var(--${['surf','ink','mut'].includes(k)?k:'m-'+k})`;MV.col[k]=getComputedStyle(probe).color}probe.remove();MV.dirty=true}
+const RW=[16,16,14,12,10,8,7,6,4,8,8,8,8,7];const MAJ=new Set([0,1,2,3,9,10,11,12]);
+function drawBase(){const c=MV.base.getContext('2d'),K=MV.col;c.setTransform(MV.dpr,0,0,MV.dpr,0,0);c.fillStyle=K.land;c.fillRect(0,0,MV.w,MV.h);
+ const x0=MV.cx-MV.w/2/MV.sc-50,x1=MV.cx+MV.w/2/MV.sc+50,y0=MV.cy-MV.h/2/MV.sc-50,y1=MV.cy+MV.h/2/MV.sc+50;
+ c.save();c.translate(MV.w/2,MV.h/2);c.scale(MV.sc,MV.sc);c.translate(-MV.cx,-MV.cy);
+ const AF=[K.park,K.grass,K.pitch,K.forest,K.water,K.cem,K.inst,K.hosp,K.inst];
+ for(const a of AF.map((_,i)=>i))for(const ar of AREAS){if(ar.k!==a)continue;c.beginPath();ar.p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.fillStyle=AF[a];c.fill()}
+ const vis=ROADS.filter(r=>!(r.bb[2]<x0||r.bb[0]>x1||r.bb[3]<y0||r.bb[1]>y1)&&(MV.sc>.12||r.c<=6||r.c>=9));
+ c.lineCap='round';c.lineJoin='round';const minW=1/MV.sc;
+ for(const pass of[0,1])for(const ord of[[8],[7,6,5],[4,13],[3,12],[2,11,1,10,0,9]]){for(const r of vis){if(!ord.includes(r.c))continue;const maj=MAJ.has(r.c);const w=Math.max(RW[r.c],(maj?3.2:1.6)*minW);c.beginPath();r.p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));
+   if(pass===0){if(r.c===8)continue;c.strokeStyle=maj?K.majcase:K.case;c.lineWidth=w+2.4*minW;c.stroke()}else{c.strokeStyle=r.c===8?K.case:maj?K.major:K.road;c.lineWidth=r.c===8?Math.max(3,1.2*minW):w;if(r.c===8)c.setLineDash([3*minW,3*minW]);c.stroke();c.setLineDash([])}}}
+ c.restore();
+ /* labels */
+ const grid=new Set();c.font='600 11px Inter,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+ const lab=MV.sc>.3?vis.filter(r=>r.n&&(r.c<=4||(MV.sc>.85&&r.c<=7)||r.c>=9)).sort((a,b)=>a.c-b.c):[];
+ for(const r of lab){let bi=-1,bl=0;for(let i=1;i<r.p.length;i++){const l=dist(r.p[i-1],r.p[i]);if(l>bl){bl=l;bi=i}}if(bi<0)continue;const tw=c.measureText(r.n).width;if(bl*MV.sc<tw+10)continue;
+  const a=w2s(r.p[bi-1]),b=w2s(r.p[bi]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(m[0]<0||m[0]>MV.w||m[1]<0||m[1]>MV.h)continue;const key=Math.floor(m[0]/110)+':'+Math.floor(m[1]/50);if(grid.has(key))continue;grid.add(key);
+  let ang=Math.atan2(b[1]-a[1],b[0]-a[0]);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;c.save();c.translate(m[0],m[1]);c.rotate(ang);c.strokeStyle=K.land;c.lineWidth=3.5;c.strokeText(r.n,0,0);c.fillStyle=K.label;c.fillText(r.n,0,0);c.restore()}
+ if(MV.sc>.5){c.font='700 12px Inter,system-ui,sans-serif';for(const a of AREAS){if(!a.n||a.k>8||a.k===1)continue;let sx=0,sy=0;a.p.forEach(q=>{sx+=q[0];sy+=q[1]});const m=w2s([sx/a.p.length,sy/a.p.length]);if(m[0]<20||m[0]>MV.w-20||m[1]<20||m[1]>MV.h-20)continue;c.strokeStyle=K.land;c.lineWidth=3.5;c.strokeText(a.n,m[0],m[1]);c.fillStyle=K.label;c.fillText(a.n,m[0],m[1])}}
+ MV.dirty=false}
+function draw(){if(!MV.cv||!MV.cv.isConnected||!MV.w)return;if(MV.follow){const p=MV.follow();if(p){MV.cx+= (p[0]-MV.cx)*.15;MV.cy+=(p[1]-MV.cy)*.15;MV.dirty=true}}
+ if(MV.dirty)drawBase();const c=MV.cv.getContext('2d'),K=MV.col;c.setTransform(MV.dpr,0,0,MV.dpr,0,0);c.drawImage(MV.base,0,0,MV.w,MV.h);
+ const ov=MV.overlay||{};const focus=ov.lines||null;
+ /* lines */
+ for(const L of LINES){const f=!focus||focus.includes(L.ref);c.globalAlpha=f?.95:.18;c.beginPath();L.p.forEach((q,i)=>{const s=w2s(q);i?c.lineTo(s[0],s[1]):c.moveTo(s[0],s[1])});c.strokeStyle=L.col;c.lineWidth=f?Math.max(4,Math.min(8,9*MV.sc)):3;c.lineCap='round';c.lineJoin='round';c.stroke()}
+ c.globalAlpha=1;
+ /* trip legs */
+ if(ov.legs)for(const g of ov.legs){c.beginPath();g.pts.forEach((q,i)=>{const s=w2s(q);i?c.lineTo(s[0],s[1]):c.moveTo(s[0],s[1])});if(g.walk){c.setLineDash([2,8]);c.lineWidth=5;c.strokeStyle=K.ink}else{c.setLineDash([]);c.lineWidth=10;c.strokeStyle=g.col;c.globalAlpha=1}c.stroke();c.setLineDash([])}
+ /* stops */
+ if(MV.sc>.14){for(const g of STOPS){const f=!focus||g.on.some(o=>focus.includes(o.L.ref));if(!f)continue;const s=w2s(g.pt);if(s[0]<-20||s[0]>MV.w+20||s[1]<-20||s[1]>MV.h+20)continue;const hl=ov.stops&&ov.stops.includes(g.id);c.beginPath();c.arc(s[0],s[1],hl?8:5,0,7);c.fillStyle=K.surf;c.fill();c.lineWidth=hl?4:3;c.strokeStyle=g.on[0].L.col;c.stroke();
+  if(MV.sc>.75||hl){c.font='700 11.5px Inter,system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=K.surf;c.lineWidth=4;c.strokeText(g.n,s[0]+10,s[1]);c.fillStyle=K.ink;c.fillText(g.n,s[0]+10,s[1])}}}
+ /* markers */
+ const mk=(p,col,glyph)=>{const s=w2s(p);c.save();c.translate(s[0],s[1]);c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-4,-8,-13,-14,-13,-24);c.arc(0,-24,13,Math.PI,0);c.bezierCurveTo(13,-14,4,-8,0,0);c.fill();c.fillStyle='#fff';c.font='700 13px Inter,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(glyph,0,-24);c.restore()};
+ if(ST.home&&!MV.pickMode)mk(ST.home.pt,'#0f9d58','⌂');if(ST.work&&!MV.pickMode)mk(ST.work.pt,'#3b4a5c','▤');if(ov.dest)mk(ov.dest,'#e0312b','●');
+ const me=w2s(ST.me);c.beginPath();c.arc(me[0],me[1],16,0,7);c.fillStyle='rgba(47,123,255,.18)';c.fill();c.beginPath();c.arc(me[0],me[1],7,0,7);c.fillStyle='#2f7bff';c.fill();c.lineWidth=3;c.strokeStyle='#fff';c.stroke();
+ /* buses */
+ const t=now();for(const L of LINES){const f=!focus||focus.includes(L.ref);for(let b=0;b<L.nb;b++){const B=busState(L,b,t),s=w2s(B.pt);if(s[0]<-30||s[0]>MV.w+30||s[1]<-30||s[1]>MV.h+30)continue;const hl=ov.bus&&ov.bus===B.id;const r=hl?16:12;c.globalAlpha=f?1:.35;
+  c.save();c.translate(s[0],s[1]);if(hl){c.beginPath();c.arc(0,0,26,0,7);c.fillStyle=L.col+'33';c.fill()}c.rotate(B.ang);c.beginPath();c.moveTo(r+6,0);c.lineTo(r-2,-6);c.lineTo(r-2,6);c.closePath();c.fillStyle=L.col;c.fill();c.rotate(-B.ang);c.beginPath();c.arc(0,0,r,0,7);c.fillStyle=L.col;c.fill();c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();c.fillStyle='#fff';c.font=`800 ${hl?12:10}px Inter,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(L.ref,0,.5);c.restore()}}
+ c.globalAlpha=1}
+function tapAt(x,y){if(MV.pickMode||!MV.onTap)return;const t=now();let best=null,bd=26;for(const L of LINES)for(let b=0;b<L.nb;b++){const B=busState(L,b,t),s=w2s(B.pt),d=Math.hypot(s[0]-x,s[1]-y);if(d<bd){bd=d;best={bus:B}}}
+ if(!best&&MV.sc>.14){bd=20;for(const g of STOPS){const s=w2s(g.pt),d=Math.hypot(s[0]-x,s[1]-y);if(d<bd){bd=d;best={stop:g}}}}
+ MV.onTap(best,s2w(x,y))}
+let lastFrame=0;(function loop(ts){requestAnimationFrame(loop);if(ts-lastFrame<33)return;lastFrame=ts;draw()})(0);
+function mountMap(sel,opts={}){const slot=phone.querySelector(sel);if(!slot)return;slot.appendChild(mapEl());MV.overlay=opts.overlay||null;MV.onTap=opts.onTap||null;MV.onMove=opts.onMove||null;MV.pickMode=!!opts.pick;MV.follow=opts.follow||null;if(opts.view){Object.assign(MV,opts.view)}MV.dirty=true;
+ requestAnimationFrame(()=>{const r=MV.cv.getBoundingClientRect();if(r.width&&(r.width!==MV.w||r.height!==MV.h)){MV.dpr=Math.min(2,devicePixelRatio||1);MV.w=r.width;MV.h=r.height;MV.cv.width=MV.base.width=Math.round(r.width*MV.dpr);MV.cv.height=MV.base.height=Math.round(r.height*MV.dpr)}if(opts.fit)fit(opts.fit,opts.padTop,opts.padBot);if(opts.center){MV.sc=opts.center[2]||MV.sc;MV.cx=opts.center[0][0];MV.cy=opts.center[0][1]+opts.center[1]/MV.sc}MV.dirty=true;opts.onMove&&opts.onMove()})}
+
+/* ---------- QR ---------- */
+function qr(str){let s=0;for(const ch of str)s=(s*31+ch.charCodeAt(0))%2147483647;s=s||7;const r=()=>(s=s*16807%2147483647)/2147483647,N=25,c=8;let o='';
+ const fin=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}" fill="#111"/><rect x="${x*c+c}" y="${y*c+c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${x*c+2*c}" y="${y*c+2*c}" width="${3*c}" height="${3*c}" fill="#111"/>`;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const f=(x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);if(!f&&r()<.5)o+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}" fill="#111"/>`}
+ return `<svg viewBox="0 0 ${N*c} ${N*c}" width="100%">${o}${fin(0,0)}${fin(18,0)}${fin(0,18)}</svg>`}
+
+/* ---------- UI scaffolding ---------- */
+const UI={role:'p',scr:'home',stack:[],ctx:{}};
+const sb=(over)=>`<div class="sb${over?' over':''}"><span data-clock>${hm(now())}</span><i><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/></svg></i></div>`;
+const top=(t,b='back')=>`<div class="top"><button class="back" data-act="${b}" aria-label="Πίσω">${ic('back')}</button><h2>${t}</h2></div>`;
+const tabsP=a=>`<nav class="tabs">${[['home','map','Χάρτης'],['tickets','ticket','Εισιτήρια'],['account','user','Λογαριασμός']].map(([s,i,l])=>`<button data-tab="${s}" class="${a===s?'on':''}">${ic(i)}${l}</button>`).join('')}</nav>`;
+const tabsD=a=>`<nav class="tabs">${[['dconsole','bus','Δρομολόγιο'],['dscan','scan','Σάρωση'],['daccount','user','Λογαριασμός']].map(([s,i,l])=>`<button data-tab="${s}" class="${a===s?'on':''}">${ic(i)}${l}</button>`).join('')}</nav>`;
+const lr=L=>`<span class="lr" style="background:${L.col}">${L.ref}</span>`;
+let toastT=0;function toast(msg,icon='bell'){phone.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.innerHTML=ic(icon)+'<span>'+esc(msg)+'</span>';phone.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),4200)}
+function go(scr,ctx,replace){if(!replace&&UI.scr)UI.stack.push([UI.scr,UI.ctx]);UI.scr=scr;UI.ctx=ctx||{};render()}
+function back(){const p=UI.stack.pop();if(p){UI.scr=p[0];UI.ctx=p[1]}else UI.scr=UI.role==='d'?'dconsole':'home';render()}
+function tab(s){UI.stack=[];UI.scr=s;UI.ctx={};render()}
+
+/* ---------- screens ---------- */
+const S={};
+S.onboard=()=>`${sb()}<div class="body" style="display:flex;flex-direction:column"><div style="flex:1;min-height:300px;position:relative"><div class="mapslot"></div></div>
+ <div class="pad" style="padding-top:20px"><h1 class="h">Η μετακίνησή σου στην Κοζάνη, πιο εύκολη από ποτέ</h1><p class="muted" style="margin:0 0 10px">Δες πού είναι το λεωφορείο, βγάλε εισιτήριο και μπες με ένα QR.</p>
+ <button class="row" data-act="tg" data-k="terms"><span class="toggle ${UI.ctx.terms?'on':''}"></span><span class="grow"><b>Αποδέχομαι τους όρους χρήσης</b></span></button>
+ <button class="row" data-act="tg" data-k="loc"><span class="toggle ${UI.ctx.loc?'on':''}"></span><span class="grow"><b>Κοινοποίηση τοποθεσίας</b><br><small>Για κοντινές στάσεις και διαδρομές</small></span></button>
+ <button class="btn" style="margin-top:12px" data-act="onboardDone" ${UI.ctx.terms?'':'disabled'}>Συνέχεια</button>
+ <button class="btn line" style="margin-top:10px" data-act="role" data-r="d">Είμαι οδηγός</button></div></div>`;
+S.onboard.after=()=>mountMap('.mapslot',{view:{cx:-150,cy:-560,sc:.5}});
+S.login=()=>`${sb()}<div class="body">${top('Σύνδεση')}<div class="pad"><h1 class="h">Συνδέσου για να αγοράζεις εισιτήρια</h1><p class="muted">Ο χάρτης και οι αφίξεις λειτουργούν και χωρίς λογαριασμό.</p>
+ <div style="display:grid;gap:10px;margin-top:16px"><button class="btn dark" data-act="login">Συνέχισε με Apple</button><button class="btn line" data-act="login"><b style="color:#4285f4">G</b> Συνέχισε με Google</button></div>
+ <div class="lbl">Ή με email</div><form data-form="login"><input class="field" id="lgEmail" type="email" value="${esc(ST.profile.email)}" required><input class="field" type="password" value="demo1234" required><button class="btn">Σύνδεση</button></form></div></div>`;
+S.home=()=>`${sb(1)}<div class="body" style="overflow:hidden"><div class="mapslot"></div><div class="zoom" style="top:56px"><button data-act="zin" aria-label="Μεγέθυνση">+</button><button data-act="zout" aria-label="Σμίκρυνση">−</button></div><button class="fab" style="top:160px" data-act="locate" aria-label="Η θέση μου">${ic('loc')}</button><span class="attrib">© OpenStreetMap</span>
+ <div class="sheet"><span class="grab"></span><button class="search" data-act="search">${ic('search')} Θέλω να πάω…</button>
+ <div class="chips"><button class="chip" data-act="place" data-k="home">${ic('home')}${ST.home?'Σπίτι':'Όρισε σπίτι'}</button><button class="chip" data-act="place" data-k="work">${ic('work')}${ST.work?'Δουλειά':'Όρισε δουλειά'}</button><button class="chip" data-act="line" data-ref="5">${ic('route')}Πανεπιστήμια</button><button class="chip" data-act="lines">${ic('route')}Γραμμές</button></div>
+ <div id="trip-mini"></div><div class="lbl" id="nearT">Κοντινές στάσεις</div><div id="near"></div></div></div>${tabsP('home')}`;
+S.home.after=()=>{const first=!UI.homeInit;UI.homeInit=1;mountMap('.mapslot',{onTap:mapTap,center:first?[ST.me,phone.clientHeight*.2,.9]:null});liveHome()};
+function nearStops(p,n=2){return STOPS.map(g=>({g,d:dist(g.pt,p)})).sort((a,b)=>a.d-b.d).slice(0,n)}
+function liveHome(){const el=phone.querySelector('#near');if(!el)return;const t=now();
+ el.innerHTML=nearStops(ST.me,2).map(({g,d})=>`<button class="row" data-act="stop" data-id="${g.id}" style="display:block"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="dot" style="width:28px;height:28px;border-radius:8px">${ic('stop')}</span><b class="grow">${esc(g.n)}</b><small class="muted">${Math.round(d*WF)} μ.</small></div>
+ ${arrivals(g,t).slice(0,2).map(a=>`<div style="display:flex;gap:10px;align-items:center;padding:3px 0 3px 36px">${lr(a.L)}<span class="grow" style="font-size:14px">προς ${esc(a.to)}</span><span class="eta" style="color:${a.L.col}">${mins(a.eta)}</span></div>`).join('')}</button>`).join('');
+ const tm=phone.querySelector('#trip-mini');if(tm)tm.innerHTML=UI.trip?`<button class="row card" style="margin-top:10px;padding:12px;border-color:${UI.trip.L.col}" data-act="tripgo">${lr(UI.trip.L)}<span class="grow"><b>Ενεργή διαδρομή</b><br><small>${esc(UI.trip.destName)}</small></span><span class="eta">${tripEtaText()}</span></button>`:''}
+function mapTap(hit,w){if(!hit)return;if(hit.bus)go('bus',{L:hit.bus.L.ref,b:hit.bus.b});else if(hit.stop)go('stop',{id:hit.stop.id})}
+S.search=()=>`${sb()}<div class="body">${top(UI.ctx.mode==='dest'||!UI.ctx.mode?'Πού θα ήθελες να πας;':UI.ctx.mode==='home'?'Πού είναι το σπίτι σου;':'Πού είναι η δουλειά σου;')}<div class="pad" style="padding-top:0"><input class="field" id="q" placeholder="Οδός, στάση ή σημείο" autocomplete="off" value="${esc(UI.ctx.q||'')}">
+ <div id="res"></div></div></div>`;
+S.search.after=()=>{const q=phone.querySelector('#q');const run=()=>{UI.ctx.q=q.value;const v=q.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const res=phone.querySelector('#res');
+ if(!v){res.innerHTML=`<button class="row" data-act="pick" data-mode="${UI.ctx.mode||'dest'}"><span class="dot">${ic('map')}</span><b class="grow">Διάλεξε στον χάρτη</b>${ic('chev')}</button>
+ ${(!UI.ctx.mode||UI.ctx.mode==='dest')?`<div class="lbl">Αγαπημένα</div>${['home','work'].map(k=>{const P=ST[k];return `<div class="row"><span class="dot">${ic(k)}</span><button class="grow" style="text-align:left" data-act="${P?'destP':'pick'}" data-k="${k}" data-mode="${k}"><b>${k==='home'?'Σπίτι':'Δουλειά'}</b><br><small>${P?esc(P.n):'Πάτα για να το ορίσεις'}</small></button>${P?`<button class="back" data-act="pick" data-mode="${k}" aria-label="Αλλαγή">${ic('edit')}</button><button class="back" data-act="delP" data-k="${k}" aria-label="Διαγραφή">${ic('trash')}</button>`:''}</div>`}).join('')}
+ ${ST.recent.length?`<div class="lbl">Πρόσφατες αναζητήσεις</div>${ST.recent.slice(0,5).map((r,i)=>`<button class="row" data-act="recent" data-i="${i}"><span class="dot" style="background:var(--surf2);color:var(--mut)">${ic('hist')}</span><b class="grow">${esc(r.n)}</b></button>`).join('')}`:''}`:''}`;return}
+ const nrm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const out=[];
+ for(const l of DATA.landmarks)if(nrm(l[0]).includes(v))out.push({n:l[0],pt:[l[1],l[2]],t:'Σημείο',i:'star'});
+ for(const g of STOPS)if(nrm(g.n).includes(v))out.push({n:g.n,pt:g.pt,t:'Στάση · '+g.on.map(o=>o.L.ref).join(', '),i:'stop'});
+ for(const s of STREETS)if(nrm(s.n).includes(v))out.push({n:s.n,pt:s.pt,t:'Οδός',i:'pin'});
+ UI.res=out.slice(0,25);res.innerHTML=UI.res.map((r,i)=>`<button class="row" data-act="choose" data-i="${i}"><span class="dot">${ic(r.i)}</span><span class="grow"><b>${esc(r.n)}</b><br><small>${esc(r.t)}</small></span></button>`).join('')||'<p class="muted">Δεν βρέθηκε. Δοκίμασε άλλη λέξη ή διάλεξε στον χάρτη.</p>'};
+ q.oninput=run;run();setTimeout(()=>q.focus(),50)};
+S.pick=()=>`${sb(1)}<div class="body" style="overflow:hidden"><div class="mapslot"></div><button class="fab" style="top:56px;left:14px" data-act="back" aria-label="Πίσω">${ic('back')}</button>
+ <svg class="pin" width="44" height="54" viewBox="0 0 24 29"><path d="M12 28s-10-9-10-16a10 10 0 0 1 20 0c0 7-10 16-10 16Z" fill="${UI.ctx.mode==='me'?'#2f7bff':UI.ctx.mode==='dest'?'#e0312b':'var(--acc)'}"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg><span class="attrib">© OpenStreetMap</span>
+ <div class="sheet small"><span class="grab"></span><div class="lbl" style="margin-top:0">${{home:'Σύρε τον χάρτη στο σπίτι σου',work:'Σύρε τον χάρτη στη δουλειά σου',dest:'Σύρε τον χάρτη στον προορισμό',me:'Σύρε τον χάρτη εκεί που βρίσκεσαι'}[UI.ctx.mode]}</div><h3 style="font-size:21px;margin:0 0 4px" id="pickName">…</h3><p class="muted" style="margin:0 0 12px" id="pickSub">Κοζάνη</p>
+ <button class="btn" data-act="pickOk">${{home:'Αυτή είναι η οδός μου',work:'Ναι, εδώ δουλεύω',dest:'Πάμε εδώ',me:'Είμαι εδώ'}[UI.ctx.mode]}</button></div></div>`;
+S.pick.after=()=>{let tmr=0;const start=UI.ctx.mode==='home'&&ST.home?ST.home.pt:UI.ctx.mode==='work'&&ST.work?ST.work.pt:ST.me;
+ mountMap('.mapslot',{pick:true,view:{cx:start[0],cy:start[1]+60/Math.max(MV.sc,.6),sc:Math.max(MV.sc,1.1)},onMove:()=>{clearTimeout(tmr);tmr=setTimeout(()=>{const p=s2w(MV.w/2,MV.h/2-60);UI.ctx.pt=p;const n=placeName(p);UI.ctx.n=n;const el=phone.querySelector('#pickName');if(el){el.textContent=n;const st=nearStops(p,1)[0];phone.querySelector('#pickSub').textContent=st?`Κοντινότερη στάση: ${st.g.n} · ${Math.round(st.d*WF)} μ.`:'Κοζάνη'}},120)}})};
+S.trip=()=>{const c=UI.ctx;const P=plan(c.from,c.to);UI.plan=P;return `${sb(1)}<div class="body" style="overflow:hidden"><div class="mapslot"></div><button class="fab" style="top:56px;left:14px" data-act="back" aria-label="Πίσω">${ic('back')}</button><span class="attrib">© OpenStreetMap</span>
+ <div class="sheet"><span class="grab"></span><div style="display:flex;gap:10px;align-items:center"><span class="dot">${ic('route')}</span><div class="grow"><small class="muted">Από ${esc(c.fromName)}</small><div style="font-weight:700;font-size:17px;line-height:1.2">προς ${esc(c.toName)}</div></div></div>
+ <div class="lbl">Επιλογές διαδρομής</div><div id="opts">${tripOpts(P)}</div></div></div>`};
+function tripOpts(P){const t=now();return (P.opts.map((o,i)=>`<button class="opt ${UI.ctx.sel===i?'on':''}" style="width:100%;margin-bottom:8px" data-act="selOpt" data-i="${i}"><div style="display:flex;gap:8px;align-items:center">${ic('walk')}<small class="muted">${Math.round(o.w1/60)}′</small>${ic('chev')}${lr(o.L)}<small class="muted">${Math.round(o.r/60)}′</small>${ic('chev')}${ic('walk')}<small class="muted">${Math.round(o.w2/60)}′</small><span class="grow"></span><b style="font-size:20px">${Math.round(o.total/60)}′</b></div>
+ <small class="muted">Επιβίβαση ${esc(o.L.st[o.bk].n)} σε ${mins(o.eta)} · άφιξη ${hm(o.arrive)}</small></button>`).join('')||'<p class="muted">Δεν υπάρχει γραμμή που να συμφέρει. Καλύτερα με τα πόδια.</p>')+
+ `<button class="opt" style="width:100%;margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center">${ic('walk')}<b class="grow">Με τα πόδια</b><b>${Math.round(P.walk/60)}′</b></div><small class="muted">${(dist(UI.ctx.from,UI.ctx.to)*WF/1000).toFixed(1).replace('.',',')} χλμ</small></button>`+
+ (P.opts.length?`<button class="btn" data-act="startTrip">Ξεκίνα τη διαδρομή</button>`:'')}
+function optLegs(o,from,to){return[{walk:1,pts:[from,o.L.st[o.bk].pt]},{col:o.L.col,pts:subpath(o.L,o.L.st[o.bk].s,o.L.st[o.ak].s)},{walk:1,pts:[o.L.st[o.ak].pt,to]}]}
+S.trip.after=()=>{const P=UI.plan,c=UI.ctx;if(c.sel==null)c.sel=0;const o=P.opts[c.sel];
+ mountMap('.mapslot',{overlay:{dest:c.to,legs:o?optLegs(o,c.from,c.to):[{walk:1,pts:[c.from,c.to]}],lines:o?[o.L.ref]:[],bus:o?o.L.ref+'-'+(o.b+1):null,stops:o?[o.L.st[o.bk].g.id,o.L.st[o.ak].g.id]:[]},fit:[c.from,c.to,...(o?[o.L.st[o.bk].pt,o.L.st[o.ak].pt]:[])],padBot:phone.clientHeight*.55,onTap:mapTap})};
+/* live trip */
+function tripEtaText(){const T=UI.trip;if(!T)return'';const t=now();if(T.phase==='wait'){return mins(etaBus(T.L,T.b,T.dir,T.bk,t))}if(T.phase==='ride'){return mins(etaBus(T.L,T.b,T.dir,T.ak,t))}return'✓'}
+S.live=()=>{const T=UI.trip;return `${sb(1)}<div class="body" style="overflow:hidden"><div class="mapslot"></div><button class="fab" style="top:56px;left:14px" data-act="back" aria-label="Πίσω">${ic('back')}</button><button class="fab" style="top:56px" data-act="followBus" aria-label="Ακολούθησε">${ic('bus')}</button><span class="attrib">© OpenStreetMap</span>
+ <div class="sheet"><span class="grab"></span><div id="liveBox"></div></div></div>`};
+S.live.after=()=>{const T=UI.trip;if(!T){back();return}mountMap('.mapslot',{overlay:{dest:T.to,legs:optLegs(T,T.from,T.to),lines:[T.L.ref],bus:T.L.ref+'-'+(T.b+1),stops:[T.L.st[T.bk].g.id,T.L.st[T.ak].g.id]},fit:[T.from,T.to,T.L.st[T.bk].pt,T.L.st[T.ak].pt,busState(T.L,T.b).pt],padBot:phone.clientHeight*.55,onTap:mapTap});liveTrip()};
+function liveTrip(){const T=UI.trip,el=phone.querySelector('#liveBox');if(!T||!el)return;const t=now(),B=busState(T.L,T.b,t);const tk=validTicket();
+ const eb=etaBus(T.L,T.b,T.dir,T.bk,t),ea=etaBus(T.L,T.b,T.dir,T.ak,t);
+ const stops=T.dir===0?T.L.st.slice(T.bk,T.ak+1):T.L.st.slice(T.ak,T.bk+1).reverse();
+ const pass=s=>T.phase==='ride'&&(T.dir===0?B.s>s.s+5:B.s<s.s-5);
+ let head='';
+ if(T.phase==='wait')head=`<div style="display:flex;gap:16px;align-items:flex-end"><div><div class="big" style="color:${T.L.col}">${mins(eb)}</div><small class="muted">έρχεται στη στάση ${esc(T.L.st[T.bk].n)}</small></div><div class="grow"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><b>Πληρότητα</b>&nbsp;<span class="muted">${B.load}/50</span></div><div class="cap"><span style="width:${B.load*2}%;background:${B.load>42?'var(--red)':T.L.col}"></span></div><small class="muted">${B.load>42?'Σχεδόν γεμάτο':B.load>28?'Μέτρια κίνηση':'Αρκετές θέσεις'}</small></div></div>
+  <div class="banner" style="${tk?'background:color-mix(in srgb,var(--p) 12%,var(--surf));border-color:color-mix(in srgb,var(--p) 40%,transparent)':''}">${ic(tk?'check':'ticket')}<span class="grow">${tk?'Έχεις έγκυρο εισιτήριο: '+esc(TTx(tk.type).n):'Δεν έχεις εισιτήριο για αυτή τη διαδρομή'}</span>${tk?'':`<button class="btn sm" data-tab="tickets">Αγορά</button>`}</div>
+  <div class="grid2"><button class="btn ghost" data-act="endTrip">Ακύρωση</button><button class="btn" data-act="board" style="background:${T.L.col}" ${eb<90||eb>T.L.C-60?'':'disabled'}>Επιβιβάστηκα</button></div>`;
+ else if(T.phase==='ride')head=`<div style="display:flex;gap:16px;align-items:flex-end"><div><div class="big" style="color:${T.L.col}">${mins(ea)}</div><small class="muted">ως τη στάση ${esc(T.L.st[T.ak].n)}</small></div><div class="grow muted" style="font-size:14px">Λεωφορείο ${B.id} · ${B.load}/50 επιβάτες</div></div>${T.validated?'':`<div class="banner">${ic('scan')}<span class="grow">Δείξε το QR στον οδηγό για επικύρωση</span><button class="btn sm" data-act="showQR">QR</button></div>`}`;
+ else head=`<div style="text-align:center;padding:8px 0"><div class="ring" style="background:color-mix(in srgb,var(--p) 15%,transparent);color:var(--p);width:80px;height:80px;margin-bottom:12px">${ic('check')}</div><h3 class="h" style="font-size:24px">Έφτασες στη στάση ${esc(T.L.st[T.ak].n)}</h3><p class="muted">Περπάτησε ${Math.round(T.w2/60)}′ ως ${esc(T.destName)}.</p><button class="btn" data-act="endTrip">Τέλος διαδρομής</button></div>`;
+ el.innerHTML=`<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">${lr(T.L)}<b class="grow">προς ${esc(T.L.st[T.dir?0:T.L.st.length-1].n)}</b><small class="muted">άφιξη ${hm(t+(T.phase==='wait'?Math.max(eb,0)+T.r:ea)+T.w2)}</small></div>${head}
+ ${T.phase!=='done'?`<ol class="tl" style="--lc:${T.L.col};margin-top:14px">${stops.map((s,i)=>`<li class="${pass(s)?'past':''} ${i===0||i===stops.length-1?'key':''}"><i></i><span>${esc(s.n)}</span><small class="muted">${i===0?'επιβίβαση':i===stops.length-1?'αποβίβαση':''}</small></li>`).join('')}</ol>`:''}`;
+ /* phase transitions & alerts */
+ if(T.phase==='wait'&&eb<120&&!T.warned){T.warned=1;if(ST.settings.notif)toast(`Η γραμμή ${T.L.ref} φτάνει σε 2 λεπτά στη στάση ${T.L.st[T.bk].n}`,'bus')}
+ if(T.phase==='ride'&&ea<90&&!T.warned2){T.warned2=1;if(ST.settings.notif)toast(`Ετοιμάσου να κατέβεις: ${T.L.st[T.ak].n}`,'bell')}
+ if(T.phase==='ride'&&(T.dir===0?B.s>=T.L.st[T.ak].s-2:B.s<=T.L.st[T.ak].s+2)){T.phase='done';liveTrip()}}
+/* stop & bus & lines */
+S.stop=()=>{const g=STOPS.find(s=>s.id===UI.ctx.id);return `${sb()}<div class="body">${top(esc(g.n))}<div class="pad" style="padding-top:0"><div class="chips" style="margin-top:0">${[...new Set(g.on.map(o=>o.L))].map(L=>`<button class="chip" data-act="line" data-ref="${L.ref}">${lr(L)}${esc(L.name)}</button>`).join('')}</div>
+ <div class="lbl">Επόμενες αφίξεις</div><div id="arr"></div><button class="btn ghost" style="margin-top:14px" data-act="routeTo" data-id="${g.id}">${ic('route')}Πήγαινέ με εδώ</button></div></div>`};
+S.stop.after=()=>liveStop();
+function liveStop(){const el=phone.querySelector('#arr');if(!el)return;const g=STOPS.find(s=>s.id===UI.ctx.id);el.innerHTML=arrivals(g).slice(0,6).map(a=>{const B=busState(a.L,a.b);return `<button class="row" data-act="bus" data-ref="${a.L.ref}" data-b="${a.b}">${lr(a.L)}<span class="grow"><b>προς ${esc(a.to)}</b><br><small>Λεωφορείο ${B.id} · ${B.load}/50 επιβάτες · ${hm(now()+a.eta)}</small></span><span class="eta" style="color:${a.L.col}">${mins(a.eta)}</span></button>`}).join('')}
+S.bus=()=>{const L=LINES.find(l=>l.ref===UI.ctx.L);return `${sb(1)}<div class="body" style="overflow:hidden"><div class="mapslot"></div><button class="fab" style="top:56px;left:14px" data-act="back" aria-label="Πίσω">${ic('back')}</button><span class="attrib">© OpenStreetMap</span><div class="sheet"><span class="grab"></span><div id="busBox"></div></div></div>`};
+S.bus.after=()=>{const L=LINES.find(l=>l.ref===UI.ctx.L),b=+UI.ctx.b;mountMap('.mapslot',{overlay:{lines:[L.ref],bus:L.ref+'-'+(b+1)},follow:()=>busState(L,b).pt,view:{sc:Math.max(MV.sc,.9)},onTap:mapTap});liveBus()};
+function liveBus(){const el=phone.querySelector('#busBox');if(!el)return;const L=LINES.find(l=>l.ref===UI.ctx.L),b=+UI.ctx.b,B=busState(L,b);const order=B.dir===0?L.st:[...L.st].reverse();
+ el.innerHTML=`<div style="display:flex;gap:10px;align-items:center">${lr(L)}<b class="grow">Λεωφορείο ${B.id} · προς ${esc(order[order.length-1].n)}</b></div><div style="display:flex;gap:10px;align-items:center;margin:10px 0"><span class="muted" style="font-size:13px">Πληρότητα</span><div class="cap grow"><span style="width:${B.load*2}%;background:${L.col}"></span></div><b style="font-size:13px">${B.load}/50</b></div>${B.dwell?'<div class="banner">'+ic('clock')+'<span>Αναμονή στο τέρμα</span></div>':''}
+ <ol class="tl" style="--lc:${L.col}">${order.map(s=>{const done=B.dir===0?B.s>s.s+3:B.s<s.s-3;const e=etaBus(L,b,B.dir,s.k);return `<li class="${done?'past':''}"><i></i><span>${esc(s.n)}</span><small class="muted">${done?'':mins(e)}</small></li>`}).join('')}</ol>`}
+S.lines=()=>`${sb()}<div class="body">${top('Γραμμές')}<div class="pad" style="padding-top:0">${LINES.map(L=>`<button class="row" data-act="line" data-ref="${L.ref}">${lr(L)}<span class="grow"><b>${esc(L.name)}</b><br><small>${L.st.length} στάσεις · ${(L.len/1000).toFixed(1).replace('.',',')} χλμ · κάθε ${Math.round(L.C/L.nb/60)}′ ${L.real?'· πραγματική (OSM)':'· ενδεικτική'}</small></span>${ic('chev')}</button>`).join('')}</div></div>`;
+S.line=()=>{const L=LINES.find(l=>l.ref===UI.ctx.ref);return `${sb(1)}<div class="body" style="overflow:hidden"><div class="mapslot"></div><button class="fab" style="top:56px;left:14px" data-act="back" aria-label="Πίσω">${ic('back')}</button><span class="attrib">© OpenStreetMap</span>
+ <div class="sheet"><span class="grab"></span><div style="display:flex;gap:10px;align-items:center">${lr(L)}<b class="grow">${esc(L.name)}</b></div><p class="muted" style="margin:6px 0 0;font-size:13px">${L.real?'Πραγματική διαδρομή και στάσεις από το OpenStreetMap.':'Ενδεικτική γραμμή πάνω σε πραγματικούς δρόμους.'} Δρομολόγιο κάθε ${Math.round(L.C/L.nb/60)} λεπτά.</p>
+ <div class="lbl">Λεωφορεία τώρα</div>${Array.from({length:L.nb},(_,b)=>{const B=busState(L,b);return `<button class="row" data-act="bus" data-ref="${L.ref}" data-b="${b}">${ic('bus')}<span class="grow">${B.id} προς ${esc(L.st[B.dir?0:L.st.length-1].n)}</span><small>${B.load}/50</small></button>`}).join('')}
+ <div class="lbl">Στάσεις</div>${L.st.map(s=>`<button class="row" data-act="stop" data-id="${s.g.id}"><span class="dot" style="width:28px;height:28px;border-radius:8px;color:${L.col}">${ic('stop')}</span><span class="grow">${esc(s.n)}</span>${ic('chev')}</button>`).join('')}</div></div>`};
+S.line.after=()=>{const L=LINES.find(l=>l.ref===UI.ctx.ref);mountMap('.mapslot',{overlay:{lines:[L.ref]},fit:L.p,padBot:phone.clientHeight*.6,onTap:mapTap})};
+/* tickets */
+S.tickets=()=>`${sb()}<div class="body"><div class="top"><h2 style="font-size:28px">Εισιτήρια</h2><button class="chip" data-act="wallet">${ic('wallet')}<span id="bal">${eur(ST.wallet.balance)}</span></button></div><div class="pad" style="padding-top:0">
+ <div class="seg"><button class="${UI.ctx.t!=='mine'?'on':''}" data-act="ttab" data-t="buy">Αγορά</button><button class="${UI.ctx.t==='mine'?'on':''}" data-act="ttab" data-t="mine">Τα εισιτήριά μου (${ST.wallet.tickets.filter(k=>tStatus(k).ok).length})</button></div>
+ ${UI.ctx.t==='mine'?mine():buyList()}</div></div>${tabsP('tickets')}`;
+function buyList(){return `<div class="lbl">Εισιτήρια</div><div class="grid2">${TT.filter(t=>t.kind!=='month').map(t=>`<button class="opt" data-act="buy" data-id="${t.id}"><b>${t.n}</b><small class="muted">${t.d}</small><span class="eta" style="margin-top:6px;color:var(--ink)">${eur(t.p)}</span></button>`).join('')}</div>
+ <div class="lbl">Μηνιαίες κάρτες</div>${TT.filter(t=>t.kind==='month').map(t=>`<button class="tk" style="background:${t.c}" data-act="buy" data-id="${t.id}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><small>Μηνιαία κάρτα</small><h4>${t.n.replace('Μηνιαία ','')}</h4></div><span class="pr">${eur(t.p)}</span></div><small style="display:block;margin-top:12px">${t.d}${t.need&&!ST.profile[t.need]?' · απαιτεί επιβεβαίωση':''}</small></button>`).join('')}`}
+function mine(){const ks=ST.wallet.tickets;if(!ks.length)return `<div style="text-align:center;padding:40px 10px"><div class="dot" style="margin:0 auto 12px;width:64px;height:64px;border-radius:20px">${ic('ticket')}</div><b>Δεν έχεις εισιτήρια ακόμη</b><p class="muted">Αγόρασε ένα από την καρτέλα Αγορά.</p></div>`;
+ const ok=ks.filter(k=>tStatus(k).ok),bad=ks.filter(k=>!tStatus(k).ok);return `<div class="lbl">Έγκυρα</div>${ok.map(tkCard).join('')||'<p class="muted">Κανένα έγκυρο.</p>'}${bad.length?`<div class="lbl">Άκυρα</div>${bad.slice(0,6).map(tkCard).join('')}`:''}`}
+function tkCard(k){const t=TTx(k.type),st=tStatus(k);return `<button class="tk ${st.ok?'':'exp'}" style="background:${t.c}" data-act="qr" data-code="${k.code}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><h4>${t.n}</h4><small>${st.txt}</small><br><small>${k.code}</small></div><span style="background:#fff;border-radius:10px;padding:6px;width:60px;flex:none">${qr(k.code)}</span></div></button>`}
+S.buy=()=>{const t=TTx(UI.ctx.id),qty=UI.ctx.qty||1,multi=t.kind==='trip',tot=t.p*(multi?qty:1),blocked=t.need&&!ST.profile[t.need],enough=ST.wallet.balance>=tot;
+ return `${sb()}<div class="body">${top('Αγορά εισιτηρίου')}<div class="pad" style="padding-top:0"><div class="tk" style="background:${t.c}"><small>${t.kind==='month'?'Μηνιαία κάρτα':'Εισιτήριο'}</small><h4>${t.n}</h4><small style="display:block;margin-top:10px">${t.d}</small></div>
+ ${multi?`<div class="row"><b class="grow">Ποσότητα</b><button class="back" data-act="qty" data-v="-1">−</button><b style="width:26px;text-align:center">${qty}</b><button class="back" data-act="qty" data-v="1">+</button></div>`:''}
+ <div class="row"><span class="dot">${ic('wallet')}</span><span class="grow"><b>Πορτοφόλι GoZani</b><br><small>Υπόλοιπο ${eur(ST.wallet.balance)} · δοκιμαστικά χρήματα</small></span><button class="btn sm ghost" data-act="wallet">Φόρτωση</button></div>
+ ${!ST.user?`<div class="banner">${ic('user')}<span class="grow">Συνδέσου για να αγοράσεις</span><button class="btn sm" data-act="goLogin">Σύνδεση</button></div>`:''}
+ ${blocked?`<div class="banner">${ic('doc')}<span class="grow">Χρειάζεται επιβεβαίωση ${t.need==='student'?'ακαδημαϊκής ταυτότητας':'κάρτας ΑμεΑ'}</span><button class="btn sm" data-act="verify" data-k="${t.need}">Επιβεβαίωση</button></div>`:''}
+ ${!enough&&!blocked?`<div class="banner">${ic('wallet')}<span class="grow">Δεν φτάνει το υπόλοιπο. Η πληρωμή θα απορριφθεί.</span></div>`:''}
+ <div class="row" style="font-size:18px"><b class="grow">Σύνολο</b><b>${eur(tot)}</b></div>
+ <button class="btn" style="margin-top:10px" data-act="pay" ${!ST.user||blocked?'disabled':''}>Πληρωμή ${eur(tot)}</button><p class="muted" style="font-size:12px;text-align:center">Προσομοίωση: δεν γίνεται πραγματική χρέωση.</p></div></div>${UI.ctx.result?payResult():''}`};
+function payResult(){const r=UI.ctx.result;return `<div class="full" style="background:${r.ok?'var(--p)':'var(--red)'}"><div><div class="ring">${ic(r.ok?'check':'x')}</div><h1 class="h">${r.ok?'Η αγορά ολοκληρώθηκε':'Η πληρωμή απέτυχε'}</h1><p style="opacity:.92;margin:0 0 26px">${esc(r.msg)}</p>
+ <button class="btn" style="background:#fff;color:#111" data-act="${r.ok?'qr':'closeRes'}" ${r.ok?`data-code="${r.code}"`:''}>${r.ok?'Δες το εισιτήριο':'Δοκίμασε ξανά'}</button>${r.ok?'':`<button class="btn" style="background:none;margin-top:6px" data-act="wallet">Φόρτωση πορτοφολιού</button>`}</div></div>`}
+S.qr=()=>{const k=ST.wallet.tickets.find(x=>x.code===UI.ctx.code);const t=TTx(k.type);return `${sb()}<div class="body" style="background:${t.c};color:#fff">${top('').replace('class="back"','class="back" style="background:#fff3;color:#fff"')}<div class="pad" style="text-align:center"><small style="opacity:.85">${t.kind==='month'?'Μηνιαία κάρτα':'Εισιτήριο'}</small><h1 class="h" style="color:#fff">${t.n}</h1>
+ <div class="qr" id="qrbox">${qr(k.code)}</div><p style="font-weight:700;letter-spacing:.06em;margin:14px 0 2px">${k.code}</p><p style="opacity:.9;margin:0" id="qrst"></p>
+ <div class="card" style="margin-top:20px;background:#fff2;border-color:#fff3;color:#fff;text-align:left;display:flex;gap:12px;align-items:center">${ic('scan')}<span style="font-size:14px">Δείξε το QR στον οδηγό. Ενεργοποιείται στην πρώτη σάρωση.</span></div>
+ <p style="opacity:.75;font-size:12px;margin-top:14px">Αγορά ${dm(k.bought)} ${hm(k.bought)} · ${eur(k.price)}</p></div></div>`};
+S.qr.after=()=>liveQR();
+function liveQR(){const el=phone.querySelector('#qrst');if(!el)return;const k=ST.wallet.tickets.find(x=>x.code===UI.ctx.code);const st=tStatus(k);el.textContent=st.txt;phone.querySelector('#qrbox').style.opacity=st.ok?1:.4}
+S.wallet=()=>`${sb()}<div class="body">${top('Πορτοφόλι')}<div class="pad" style="padding-top:0"><div class="tk" style="background:linear-gradient(135deg,#123d2a,#0f9d58)"><small>Διαθέσιμο υπόλοιπο</small><div class="big" style="font-size:44px;margin:6px 0">${eur(ST.wallet.balance)}</div><small>Δοκιμαστικά χρήματα για το πρωτότυπο</small></div>
+ <div class="lbl">Φόρτωση</div><div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[5,10,20].map(v=>`<button class="btn ghost" data-act="topup" data-v="${v}">+${v} €</button>`).join('')}</div>
+ <div class="lbl">Κινήσεις</div>${ST.wallet.orders.slice(0,12).map(o=>`<div class="row"><span class="dot" style="${o.amt>0?'':'background:var(--surf2);color:var(--mut)'}">${ic(o.amt>0?'plus':'ticket')}</span><span class="grow"><b>${esc(o.what)}</b><br><small>${dm(o.t)} ${hm(o.t)}</small></span><b style="color:${o.amt>0?'var(--p)':'var(--ink)'}">${o.amt>0?'+':''}${eur(o.amt)}</b></div>`).join('')||'<p class="muted">Καμία κίνηση ακόμη.</p>'}</div></div>`;
+/* account */
+S.account=()=>`${sb()}<div class="body"><div class="pad"><div style="display:flex;gap:14px;align-items:center;margin:10px 0 16px"><div class="dot" style="width:60px;height:60px;border-radius:50%;font-size:22px;font-weight:800">${esc((ST.profile.first[0]||'')+(ST.profile.last[0]||''))}</div><div><h1 class="h" style="margin:0;font-size:26px">${ST.user?'Γεια σου, '+esc(ST.profile.first)+'!':'Επισκέπτης'}</h1><small class="muted">${ST.user?esc(ST.profile.email):'Δεν έχεις συνδεθεί'}</small></div></div>
+ ${ST.user?'':`<button class="btn" style="margin-bottom:14px" data-act="goLogin">Σύνδεση ή εγγραφή</button>`}
+ <div class="card" style="padding:4px 14px">${[['profile','user','Ο λογαριασμός μου'],['wallet','wallet','Πορτοφόλι και πληρωμές'],['places','home','Αποθηκευμένες τοποθεσίες'],['settings','gear','Ρυθμίσεις'],['city','city','Η Πόλη μου'],['help','help','Βοήθεια']].map(([s,i,l])=>`<button class="row" data-go="${s}"><span class="dot">${ic(i)}</span><b class="grow">${l}</b>${ic('chev')}</button>`).join('')}</div>
+ ${ST.user?`<button class="btn line" style="margin-top:14px;color:var(--red)" data-act="logout">${ic('out')}Αποσύνδεση</button>`:''}</div></div>${tabsP('account')}`;
+S.profile=()=>{const P=ST.profile;return `${sb()}<div class="body">${top('Ο λογαριασμός μου')}<form class="pad" data-form="profile"><div class="lbl" style="margin-top:0">Προσωπικές πληροφορίες</div><div class="grid2"><input class="field" id="pf_first" value="${esc(P.first)}" required aria-label="Όνομα"><input class="field" id="pf_last" value="${esc(P.last)}" required aria-label="Επώνυμο"></div><input class="field" id="pf_email" type="email" value="${esc(P.email)}" aria-label="Email"><input class="field" id="pf_phone" value="${esc(P.phone)}" aria-label="Κινητό">
+ <div class="lbl">Δικαιούχος μειωμένου</div>${[['student','Ακαδημαϊκή ταυτότητα'],['amea','Κάρτα ΑμεΑ']].map(([k,l])=>`<div class="row"><span class="dot">${ic('doc')}</span><span class="grow"><b>${l}</b><br><small>${P[k]?'Επιβεβαιωμένη':'Δεν έχει ανέβει'}</small></span>${P[k]?`<span style="color:var(--p)">${ic('check')}</span>`:`<button type="button" class="btn sm" data-act="verify" data-k="${k}">Ανέβασμα</button>`}</div>`).join('')}
+ <button class="btn" style="margin-top:14px">Αποθήκευση</button></form></div>`};
+S.verify=()=>`<div class="body" style="background:#000;color:#fff;overflow:hidden">${sb()}<div class="vf"><div class="box" style="width:290px;height:190px"><b style="left:0;top:0;border-right:0;border-bottom:0"></b><b style="right:0;top:0;border-left:0;border-bottom:0"></b><b style="left:0;bottom:0;border-right:0;border-top:0"></b><b style="right:0;bottom:0;border-left:0;border-top:0"></b></div></div>
+ <div style="position:absolute;left:0;right:0;bottom:0;padding:24px;text-align:center"><p style="margin:0 0 18px">Τοποθέτησε ${UI.ctx.k==='student'?'την ακαδημαϊκή ταυτότητα':UI.ctx.k==='amea'?'την κάρτα ΑμεΑ':'το έγγραφο'} μέσα στο πλαίσιο</p><button data-act="snap" aria-label="Λήψη" style="width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#fff3"></button></div><button class="back" style="position:absolute;top:56px;left:16px;background:#fff3;color:#fff" data-act="back">${ic('x')}</button></div>`;
+S.places=()=>`${sb()}<div class="body">${top('Τοποθεσίες')}<div class="pad" style="padding-top:0">${[['home','Σπίτι'],['work','Δουλειά'],['me','Η θέση μου (προσομοίωση GPS)']].map(([k,l])=>{const P=k==='me'?{n:placeName(ST.me)}:ST[k];return `<div class="row"><span class="dot">${ic(k==='me'?'loc':k)}</span><span class="grow"><b>${l}</b><br><small>${P?esc(P.n):'Δεν έχει οριστεί'}</small></span><button class="btn sm ghost" data-act="pick" data-mode="${k}">${P?'Αλλαγή':'Ορισμός'}</button>${P&&k!=='me'?`<button class="back" data-act="delP" data-k="${k}" aria-label="Διαγραφή">${ic('trash')}</button>`:''}</div>`}).join('')}</div></div>`;
+S.settings=()=>`${sb()}<div class="body">${top('Ρυθμίσεις')}<div class="pad" style="padding-top:0"><div class="lbl" style="margin-top:0">Εμφάνιση</div><div class="seg">${[['','Αυτόματο'],['light','Φωτεινό'],['dark','Σκοτεινό']].map(([k,l])=>`<button data-act="theme" data-t="${k}" class="${ST.settings.theme===k?'on':''}">${l}</button>`).join('')}</div>
+ <div class="lbl">Ειδοποιήσεις</div><button class="row card" style="padding:14px" data-act="notif"><b class="grow">Ειδοποίηση πριν φτάσει το λεωφορείο</b><span class="toggle ${ST.settings.notif?'on':''}"></span></button>
+ <div class="lbl">Τοποθεσία</div><button class="row card" style="padding:14px" data-act="pick" data-mode="me"><span class="grow"><b>Η θέση μου</b><br><small>${esc(placeName(ST.me))}</small></span>${ic('chev')}</button>
+ <div class="lbl">Δεδομένα</div><button class="row card" style="padding:14px;color:var(--red)" data-act="reset"><b class="grow">Διαγραφή όλων των δεδομένων της εφαρμογής</b>${ic('trash')}</button></div></div>`;
+S.city=()=>`${sb()}<div class="body">${top('Η Πόλη μου')}<div class="pad" style="padding-top:0">${[[LINES[0],'Χειμερινά δρομολόγια','Η γραμμή 01 εκτελεί δρομολόγια κάθε '+Math.round(LINES[0].C/LINES[0].nb/60)+' λεπτά από την Πλατεία Λασσάνη.'],[LINES[1],'Νέα στάση','Η γραμμή 2 εξυπηρετεί πλέον το Πανεπιστήμιο (Διοίκηση) στην οδό Ρουσιάδη.'],[LINES[4],'Νέα πανεπιστημιακή γραμμή','Η γραμμή 5 συνδέει την Πανεπιστημιούπολη ΖΕΠ με την Πανεπιστημιούπολη Κοίλων, μέσω ΔΑΚ, Πλατείας Λασσάνη και Διοίκησης ΠΔΜ.'],[LINES[2],'Φοιτητικό εισιτήριο','Η φοιτητική μηνιαία κάρτα κοστίζει '+eur(15)+' και ισχύει σε όλες τις γραμμές.']].map(([L,h,t])=>`<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">${lr(L)}<small class="muted" style="margin-left:auto">Ενδεικτική ανακοίνωση</small></div><b style="font-size:17px">${h}</b><p class="muted" style="margin:6px 0 0">${t}</p></div>`).join('')}</div></div>`;
+S.help=()=>`${sb()}<div class="body">${top('Βοήθεια')}<div class="pad" style="padding-top:0">${UI.ctx.sent?`<div style="text-align:center;padding-top:50px"><div class="ring" style="background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)">${ic('check')}</div><h1 class="h">Λάβαμε το μήνυμά σου!</h1><p class="muted">Αριθμός αιτήματος #${ST.help.length}. Θα σου απαντήσουμε σύντομα.</p><button class="btn ghost" data-act="back">Επιστροφή</button></div>`:`<h1 class="h">Πώς μπορούμε να βοηθήσουμε;</h1><form data-form="help"><select class="field" id="hTopic"><option>Πρόβλημα με εισιτήριο</option><option>Πληρωμή</option><option>Δρομολόγια</option><option>Άλλο</option></select><textarea class="field" id="hMsg" rows="6" placeholder="Περιέγραψε το πρόβλημα" required></textarea><button class="btn">Αποστολή</button></form>
+ ${ST.help.length?`<div class="lbl">Τα αιτήματά μου</div>${ST.help.slice().reverse().map((h,i)=>`<div class="row"><span class="grow"><b>${esc(h.topic)}</b><br><small>${esc(h.msg.slice(0,60))}</small></span><small>${dm(h.t)}</small></div>`).join('')}`:''}`}</div></div>`;
+/* driver */
+S.dlogin=()=>{const d=UI.ctx;return `${sb()}<div class="body"><div style="background:var(--d);color:#fff;padding:18px 20px 44px"><button class="back" style="background:#fff3;color:#fff" data-act="role" data-r="p">${ic('back')}</button><h1 class="h" style="color:#fff;margin-top:20px;font-size:34px">Είμαι οδηγός</h1><p style="opacity:.88;margin:0">Ξεκίνα βάρδια στη γραμμή σου.</p></div>
+ <form class="pad" data-form="dlogin" style="margin-top:-24px;position:relative;background:var(--surf);border-radius:24px 24px 0 0;padding-top:22px"><input class="field" value="g.konstantinou@example.gr" aria-label="Email"><input class="field" type="password" value="demo1234" aria-label="Κωδικός">
+ <div class="lbl">Γραμμή</div><div class="grid2">${LINES.map(L=>`<button type="button" class="opt ${(d.line||'01')===L.ref?'on':''}" data-act="dline" data-ref="${L.ref}">${lr(L)}<small class="muted">${esc(L.name)}</small></button>`).join('')}</div>
+ <div class="lbl">Όχημα</div><div class="seg">${Array.from({length:LINES.find(l=>l.ref===(d.line||'01')).nb},(_,b)=>`<button type="button" class="${(d.bus||0)===b?'on':''}" data-act="dbus" data-b="${b}">${(d.line||'01')}-${b+1}</button>`).join('')}</div>
+ <button class="btn" style="margin-top:16px">Έναρξη βάρδιας</button><button type="button" class="btn ghost" style="margin-top:10px" data-act="docs">Εγγραφή νέου οδηγού</button></form></div>`};
+S.docs=()=>`${sb()}<div class="body">${top('Εγγραφή οδηγού')}<div class="pad" style="padding-top:0"><h1 class="h">Ανέβασε τα έγγραφά σου</h1><p class="muted">Τα ελέγχουμε μέσα σε 24 ώρες.</p>
+ <div class="card" style="padding:4px 14px">${[['id','Ταυτότητα'],['lic','Δίπλωμα οδήγησης'],['pro','Άδεια άσκησης επαγγέλματος']].map(([k,n])=>{const ok=(ST.docs||{})[k];return `<div class="row"><span class="dot">${ic('doc')}</span><span class="grow"><b>${n}</b><br><small>${ok?'Ανέβηκε':'Λείπει'}</small></span>${ok?`<span style="color:var(--p)">${ic('check')}</span>`:`<button class="btn sm" data-act="verify" data-k="doc_${k}">Λήψη</button>`}</div>`}).join('')}</div>
+ <button class="btn" style="margin-top:14px" data-act="back" ${['id','lic','pro'].every(k=>(ST.docs||{})[k])?'':'disabled'}>Υποβολή</button></div></div>`;
+S.dconsole=()=>`${sb(1)}<div class="body" style="overflow:hidden"><div class="mapslot"></div><span class="attrib">© OpenStreetMap</span><div class="sheet" style="max-height:62%"><span class="grab"></span><div id="dBox"></div></div></div>${tabsD('dconsole')}`;
+S.dconsole.after=()=>{const D=ST.driver,L=LINES.find(l=>l.ref===D.line);mountMap('.mapslot',{overlay:{lines:[L.ref],bus:L.ref+'-'+(D.bus+1)},follow:()=>{const p=busState(L,D.bus).pt;return[p[0],p[1]+MV.h*.25/MV.sc]},view:{sc:Math.max(MV.sc,1.2)},onTap:mapTap});liveDriver()};
+function liveDriver(){const el=phone.querySelector('#dBox');if(!el)return;const D=ST.driver,L=LINES.find(l=>l.ref===D.line),B=busState(L,D.bus);const order=B.dir===0?L.st:[...L.st].reverse();const next=order.find(s=>B.dir===0?s.s>B.s+3:s.s<B.s-3)||order[order.length-1];const e=etaBus(L,D.bus,B.dir,next.k);
+ const sc=ST.scans.filter(s=>now()-s.t<3600);el.innerHTML=`<div style="display:flex;gap:10px;align-items:center">${lr(L)}<b class="grow">${B.id} · προς ${esc(order[order.length-1].n)}</b><span class="chip" style="padding:4px 10px;color:var(--p)">● Σε βάρδια</span></div>
+ <div class="grid2" style="margin:12px 0"><div class="card"><small class="muted">${B.dwell?'Αναμονή στο τέρμα':'Επόμενη στάση'}</small><div style="font-weight:800;font-size:17px;line-height:1.2;margin:4px 0">${esc(next.n)}</div><span class="eta" style="font-size:26px;color:${L.col}">${mins(e)}</span></div>
+ <div class="card"><small class="muted">Επιβάτες</small><div class="big" style="font-size:38px;margin:4px 0">${B.load}<small class="muted" style="font-size:17px">/50</small></div><div class="cap"><span style="width:${B.load*2}%;${B.load>44?'background:var(--red)':''}"></span></div></div></div>
+ <button class="btn" style="min-height:66px;font-size:19px;border-radius:20px" data-tab="dscan">${ic('scan')}Σάρωση εισιτηρίου</button>
+ <div class="lbl">Σαρώσεις τελευταίας ώρας: ${sc.length} (${sc.filter(s=>s.ok).length} έγκυρες)</div>${sc.slice(-3).reverse().map(s=>`<div class="row"><span style="color:${s.ok?'var(--p)':'var(--red)'}">${ic(s.ok?'check':'x')}</span><span class="grow">${esc(s.what)}<br><small>${s.code} · ${hm(s.t)}</small></span></div>`).join('')}`}
+S.dscan=()=>{const ks=ST.wallet.tickets;return `<div class="body" style="background:#000;color:#fff;overflow:hidden">${sb()}<div class="vf"><div class="box"><b style="left:0;top:0;border-right:0;border-bottom:0"></b><b style="right:0;top:0;border-left:0;border-bottom:0"></b><b style="left:0;bottom:0;border-right:0;border-top:0"></b><b style="right:0;bottom:0;border-left:0;border-top:0"></b><div class="scan"></div></div></div>
+ <div style="position:absolute;left:0;right:0;bottom:0;padding:18px;max-height:46%;overflow:auto"><p style="text-align:center;margin:0 0 4px;font-weight:700;font-size:18px">Σάρωσε το εισιτήριο</p><p style="text-align:center;margin:0 0 12px;opacity:.7;font-size:13px">Προσομοίωση κάμερας: διάλεξε QR από τα εισιτήρια αυτής της συσκευής</p>
+ ${ks.length?ks.slice(0,6).map(k=>`<button class="row" style="border-color:#fff2;color:#fff" data-act="scanK" data-code="${k.code}"><span style="background:#fff;border-radius:8px;padding:4px;width:42px;flex:none">${qr(k.code)}</span><span class="grow"><b>${TTx(k.type).n}</b><br><small style="color:#fffa">${k.code}</small></span>${ic('scan')}</button>`).join(''):`<p style="text-align:center;opacity:.8">Δεν υπάρχουν εισιτήρια. Αγόρασε ένα από την εφαρμογή επιβάτη.</p>`}
+ <button class="btn" style="background:#fff2;margin-top:10px" data-act="scanFake">Σάρωση μη έγκυρου QR</button></div>${UI.ctx.res?`<div class="full" style="background:${UI.ctx.res.ok?'var(--p)':'var(--red)'}"><div><div class="ring">${ic(UI.ctx.res.ok?'check':'x')}</div><h1 class="h">${UI.ctx.res.ok?'Έγκυρο εισιτήριο':'Άκυρο εισιτήριο'}</h1><p style="opacity:.92;font-size:17px;margin:0 0 28px">${esc(UI.ctx.res.why)}</p><button class="btn" style="background:#fff;color:#111" data-act="scanNext">Επόμενος επιβάτης</button></div></div>`:''}</div>${tabsD('dscan')}`};
+S.daccount=()=>{const D=ST.driver,L=LINES.find(l=>l.ref===D.line);return `${sb()}<div class="body"><div class="pad"><div style="display:flex;gap:14px;align-items:center;margin:10px 0 16px"><div class="dot" style="width:60px;height:60px;border-radius:50%;font-size:22px;font-weight:800">ΓΚ</div><div><h1 class="h" style="margin:0;font-size:26px">Γιώργος Κωνσταντίνου</h1><small class="muted">Οδηγός · ${L.ref} ${esc(L.name)} · όχημα ${L.ref}-${D.bus+1}</small></div></div>
+ <div class="card" style="padding:4px 14px"><button class="row" data-act="docs"><span class="dot">${ic('doc')}</span><b class="grow">Έγγραφα</b>${ic('chev')}</button><button class="row" data-go="help"><span class="dot">${ic('help')}</span><b class="grow">Βοήθεια</b>${ic('chev')}</button></div>
+ <button class="btn line" style="margin-top:14px" data-act="endShift">${ic('out')}Λήξη βάρδιας</button></div></div>${tabsD('daccount')}`};
+
+/* ---------- render ---------- */
+function render(){phone.dataset.role=UI.role;const f=S[UI.scr];if(!f){UI.scr='home';return render()}
+ if(MV.cv&&MV.cv.parentNode)MV.cv.remove();phone.innerHTML=f();f.after&&f.after();sideSync()}
+function sideSync(){document.querySelectorAll('#roleSeg button').forEach(b=>b.classList.toggle('on',b.dataset.r===UI.role));document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===ST.settings.theme));
+ const list=UI.role==='p'?[['home','Χάρτης και κοντινές στάσεις'],['search','Αναζήτηση προορισμού'],['lines','Γραμμές'],['tickets','Αγορά εισιτηρίου'],['tickets:mine','Τα εισιτήριά μου'],['wallet','Πορτοφόλι'],['places','Σπίτι και δουλειά'],['account','Λογαριασμός'],['settings','Ρυθμίσεις'],['help','Βοήθεια'],['onboard','Καλωσόρισμα']]:[['dconsole','Δρομολόγιο'],['dscan','Σάρωση εισιτηρίου'],['daccount','Λογαριασμός οδηγού'],['dlogin','Έναρξη βάρδιας']];
+ document.getElementById('jump').innerHTML=list.map(([k,l])=>`<button data-j="${k}" class="${UI.scr===k.split(':')[0]?'on':''}">${l}</button>`).join('');
+ document.querySelector('.stage').style.setProperty('--acc',UI.role==='d'?'var(--d)':'var(--p)')}
+function setTheme(t){ST.settings.theme=t;save();if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;readCols();render()}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readCols()});
+function setRole(r){UI.role=r;UI.stack=[];if(r==='d'){UI.scr=ST.driver?'dconsole':'dlogin';UI.ctx={}}else{UI.scr=ST.onboarded?'home':'onboard';UI.ctx={}}render()}
+
+/* ---------- live tick ---------- */
+setInterval(()=>{if(!DATA)return;phone.querySelectorAll('[data-clock]').forEach(e=>e.textContent=hm(now()));
+ const f={home:liveHome,stop:liveStop,bus:liveBus,live:liveTrip,dconsole:liveDriver,qr:liveQR}[UI.scr];f&&f();
+ if(UI.trip&&UI.scr!=='live'){const T=UI.trip,eb=etaBus(T.L,T.b,T.dir,T.bk);if(T.phase==='wait'&&eb<120&&!T.warned){T.warned=1;ST.settings.notif&&toast(`Η γραμμή ${T.L.ref} φτάνει σε 2 λεπτά στη στάση ${T.L.st[T.bk].n}`,'bus')}}},1000);
+
+/* ---------- actions ---------- */
+function startTo(pt,name){const from=ST.me;ST.recent=[{n:name,pt},...ST.recent.filter(r=>r.n!==name)].slice(0,8);save();go('trip',{from,fromName:'Η θέση μου',to:pt,toName:name,sel:0})}
+const A={
+ back,zin:()=>zoomAt(MV.w/2,MV.h/2,MV.sc*1.6),zout:()=>zoomAt(MV.w/2,MV.h/2,MV.sc/1.6),
+ locate:()=>{MV.cx=ST.me[0];MV.cy=ST.me[1]+MV.h*.2/Math.max(MV.sc,1);MV.sc=Math.max(MV.sc,1);viewChanged()},
+ tg:(d)=>{UI.ctx[d.k]=!UI.ctx[d.k];render()},
+ onboardDone:()=>{ST.onboarded=true;save();UI.stack=[];go('home',{},true)},
+ role:d=>setRole(d.r),
+ login:()=>{ST.user={t:now()};save();toast('Συνδέθηκες','check');back()},goLogin:()=>go('login'),logout:()=>{ST.user=null;save();render()},
+ search:()=>go('search',{mode:'dest'}),
+ place:d=>{const P=ST[d.k];if(P)startTo(P.pt,d.k==='home'?'Σπίτι':'Δουλειά');else go('pick',{mode:d.k})},
+ pick:d=>go('pick',{mode:d.mode}),
+ destP:d=>{const P=ST[d.k];if(P)startTo(P.pt,d.k==='home'?'Σπίτι':'Δουλειά')},
+ delP:d=>{ST[d.k]=null;save();toast((d.k==='home'?'Το σπίτι':'Η δουλειά')+' διαγράφηκε','trash');render()},
+ recent:d=>{const r=ST.recent[+d.i];startTo(r.pt,r.n)},
+ choose:d=>{const r=UI.res[+d.i];const m=UI.ctx.mode||'dest';if(m==='dest')startTo(r.pt,r.n);else{ST[m]={pt:r.pt,n:r.n};save();toast((m==='home'?'Το σπίτι':'Η δουλειά')+' αποθηκεύτηκε: '+r.n,'check');back()}},
+ pickOk:()=>{const m=UI.ctx.mode,p=UI.ctx.pt||s2w(MV.w/2,MV.h/2-60),n=UI.ctx.n||placeName(p);
+  if(m==='dest'){UI.stack.pop();startTo(p,n);return}
+  if(m==='me'){ST.me=p;save();toast('Η θέση σου ενημερώθηκε','loc');back();return}
+  ST[m]={pt:p,n};save();toast((m==='home'?'Το σπίτι':'Η δουλειά')+' αποθηκεύτηκε: '+n,'check');back()},
+ selOpt:d=>{UI.ctx.sel=+d.i;render()},
+ startTrip:()=>{const o=UI.plan.opts[UI.ctx.sel||0];UI.trip={...o,from:UI.ctx.from,to:UI.ctx.to,destName:UI.ctx.toName,phase:'wait'};go('live',{},true)},
+ tripgo:()=>go('live'),
+ board:()=>{UI.trip.phase='ride';const tk=validTicket();toast(tk?'Καλό ταξίδι! Δείξε το εισιτήριο στον οδηγό':'Θυμήσου να βγάλεις εισιτήριο','bus');liveTrip()},
+ showQR:()=>{const tk=validTicket();if(!tk){tab('tickets');return}go('qr',{code:tk.code})},
+ endTrip:()=>{UI.trip=null;UI.stack=[];go('home',{},true)},
+ followBus:()=>{const T=UI.trip;MV.follow=()=>busState(T.L,T.b).pt;MV.sc=Math.max(MV.sc,1.2)},
+ stop:d=>go('stop',{id:d.id}),bus:d=>go('bus',{L:d.ref,b:+d.b}),line:d=>go('line',{ref:d.ref}),lines:()=>go('lines'),
+ routeTo:d=>{const g=STOPS.find(s=>s.id===d.id);startTo(g.pt,'Στάση '+g.n)},
+ ttab:d=>{UI.ctx.t=d.t;render()},
+ buy:d=>go('buy',{id:d.id,qty:1}),qty:d=>{UI.ctx.qty=Math.max(1,Math.min(9,(UI.ctx.qty||1)+ +d.v));render()},
+ pay:()=>{const t=TTx(UI.ctx.id),qty=t.kind==='trip'?UI.ctx.qty||1:1,tot=Math.round(t.p*qty*100)/100;
+  if(ST.wallet.balance+1e-9<tot){UI.ctx.result={ok:false,msg:`Ανεπαρκές υπόλοιπο. Χρειάζεσαι ${eur(tot)}, έχεις ${eur(ST.wallet.balance)}. Δεν έγινε χρέωση.`};render();return}
+  ST.wallet.balance=Math.round((ST.wallet.balance-tot)*100)/100;let c0;for(let i=0;i<qty;i++){const k={code:code(),type:t.id,bought:now(),price:t.p,left:t.uses||0,activated:null,until:t.kind==='month'?now()+t.dur:null};ST.wallet.tickets.unshift(k);c0=c0||k.code}
+  ST.wallet.orders.unshift({t:now(),what:(qty>1?qty+'× ':'')+t.n,amt:-tot});save();UI.ctx.result={ok:true,code:c0,msg:`${qty>1?qty+'× ':''}${t.n} · χρεώθηκαν ${eur(tot)} από το πορτοφόλι. Νέο υπόλοιπο ${eur(ST.wallet.balance)}.`};render()},
+ closeRes:()=>{UI.ctx.result=null;render()},
+ qr:d=>go('qr',{code:d.code},UI.scr==='buy'),
+ wallet:()=>go('wallet'),topup:d=>{ST.wallet.balance+= +d.v;ST.wallet.orders.unshift({t:now(),what:'Φόρτωση πορτοφολιού (δοκιμαστική)',amt:+d.v});save();toast('Προστέθηκαν '+eur(+d.v),'wallet');render()},
+ verify:d=>go('verify',{k:d.k}),
+ snap:()=>{const k=UI.ctx.k;if(k.startsWith('doc_')){ST.docs=ST.docs||{};ST.docs[k.slice(4)]=true}else ST.profile[k]=true;save();toast('Το έγγραφο ανέβηκε και επιβεβαιώθηκε','check');back()},
+ theme:d=>setTheme(d.t),notif:()=>{ST.settings.notif=!ST.settings.notif;save();render()},
+ reset:()=>{if(UI.ctx.confirmReset){ST=DEF();save();UI.trip=null;UI.stack=[];toast('Τα δεδομένα διαγράφηκαν','trash');setRole('p')}else{UI.ctx.confirmReset=1;toast('Πάτα ξανά για επιβεβαίωση διαγραφής','trash')}},
+ dline:d=>{UI.ctx.line=d.ref;UI.ctx.bus=0;render()},dbus:d=>{UI.ctx.bus=+d.b;render()},
+ docs:()=>go('docs'),
+ scanK:d=>{const k=ST.wallet.tickets.find(x=>x.code===d.code);const r=validate(k,ST.driver.line);ST.scans.push({t:now(),code:k.code,ok:r.ok,what:TTx(k.type).n});save();UI.ctx.res=r;if(UI.trip&&r.ok)UI.trip.validated=true;render()},
+ scanFake:()=>{ST.scans.push({t:now(),code:'??',ok:false,what:'Άγνωστο QR'});save();UI.ctx.res={ok:false,why:'Ο κωδικός δεν αναγνωρίζεται από το σύστημα'};render()},
+ scanNext:()=>{UI.ctx.res=null;render()},
+ endShift:()=>{ST.driver=null;save();setRole('d')}
+};
+phone.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-tab],[data-go]');if(!t||!phone.contains(t))return;if(t.closest('form')&&t.tagName==='BUTTON'&&!t.dataset.act&&!t.dataset.tab&&!t.dataset.go)return;
+ if(t.dataset.tab){tab(t.dataset.tab);return}if(t.dataset.go){go(t.dataset.go);return}const f=A[t.dataset.act];if(f){e.preventDefault();f(t.dataset)}});
+phone.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;
+ if(f==='login'){ST.user={t:now()};ST.profile.email=phone.querySelector('#lgEmail').value;save();toast('Συνδέθηκες','check');back()}
+ if(f==='profile'){Object.assign(ST.profile,{first:phone.querySelector('#pf_first').value.trim(),last:phone.querySelector('#pf_last').value.trim(),email:phone.querySelector('#pf_email').value.trim(),phone:phone.querySelector('#pf_phone').value.trim()});save();toast('Αποθηκεύτηκε','check');back()}
+ if(f==='help'){ST.help.push({t:now(),topic:phone.querySelector('#hTopic').value,msg:phone.querySelector('#hMsg').value});save();UI.ctx.sent=1;render()}
+ if(f==='dlogin'){ST.driver={line:UI.ctx.line||'01',bus:UI.ctx.bus||0,t:now()};save();UI.stack=[];go('dconsole',{},true)}});
+document.getElementById('jump').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b||!DATA)return;const[s,sub]=b.dataset.j.split(':');
+ if(UI.role==='d'&&!ST.driver&&s!=='dlogin'){toast('Ξεκίνα πρώτα βάρδια','bus');return}UI.stack=[];UI.scr=s;UI.ctx=sub?{t:sub}:s==='search'?{mode:'dest'}:{};render()});
+document.getElementById('roleSeg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b&&DATA)setRole(b.dataset.r)});
+document.getElementById('themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&DATA)setTheme(b.dataset.t)});
+document.getElementById('speedSeg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSpeed(+b.dataset.s)});
+document.getElementById('resetBtn').addEventListener('click',()=>{ST=DEF();save();UI.trip=null;if(DATA)setRole('p')});
+
+/* ---------- boot ---------- */
+if(ST.settings.theme)document.documentElement.dataset.theme=ST.settings.theme;
+setSpeed(1);
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+fetch('kozani.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;prep();readCols();setRole('p')}).catch(err=>{phone.innerHTML='<div class="load" style="padding:30px;text-align:center">Δεν φορτώθηκε ο χάρτης. Ανανέωσε τη σελίδα.</div>'});
+}
+</script>
+
+</body>
+</html>
